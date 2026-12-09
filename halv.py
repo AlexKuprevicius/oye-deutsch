@@ -276,12 +276,12 @@ class Timeline:
         for a, b, g, n in self.CHUNKS:
             if a <= T < b + 0.05:
                 k = pop(T, a, 0.16); words = [w.strip('"') for w in g]; f = F(int(92 * min(1.08, max(k, .3))))
-                total = sum(d.textlength(w + " ", font=f) for w in words); x = 540 - total / 2
-                if total > 1000: f = F(int(92 * 1000 / total)); total = sum(d.textlength(w + " ", font=f) for w in words); x = 540 - total / 2
+                total = sum(d.textlength(w.upper() + " ", font=f) for w in words); x = 540 - total / 2
+                if total > 1000: f = F(int(f.size * 1000 / total)); total = sum(d.textlength(w.upper() + " ", font=f) for w in words); x = 540 - total / 2
                 for w in words:
                     key = w.upper().strip('.,!?…') in {k_.strip('.,!?') for k_ in self.KEYS}
                     d.text((x, y), w.upper(), font=f, fill=GOLDC if key else WHITE, anchor="lm", stroke_width=8, stroke_fill=INK)
-                    x += d.textlength(w + " ", font=f)
+                    x += d.textlength(w.upper() + " ", font=f)
                 return
 
 # ---------------- Kamera + Look
@@ -329,6 +329,7 @@ def _t(d): return np.arange(int(d * SR)) / SR
 def _env(n, a=.005, r=.2): t = np.arange(n) / SR; return np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / r)
 def _lp(x, k):
     from scipy.signal import lfilter
+    if np.ndim(k): k = float(np.mean(k))
     return lfilter([k], [1, k - 1], x)
 def sfx(name):
     rng = np.random.default_rng(len(name))
