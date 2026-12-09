@@ -365,7 +365,7 @@ def sfx(name):
             o = int(k * .03 * SR); n = int(.04 * SR); y[o:o + n] += rng.normal(0, 1, n)[:len(y) - o] * _env(n, .001, .012)[:len(y) - o] * (0.4 + k / 50)
         y = y - _lp(y, .05)
     y = np.asarray(y, np.float32); y /= max(1e-6, np.abs(y).max()); return y
-def build_audio(tl, fx, out, seed=7):
+def build_audio(tl, fx, out, seed=7, song=None, swell=None):
     """fx: [(name, t, gain)]; Stimme + Effekte → Kompressor → −14 LUFS → Limiter → Musik mit Ducking."""
     import pyloudnorm as pln
     from pedalboard import Pedalboard, Limiter, Compressor
@@ -381,8 +381,10 @@ def build_audio(tl, fx, out, seed=7):
     l = pln.Meter(SR).integrated_loudness(mix); mix = pln.normalize.loudness(mix, l, -14.0)
     mix = Pedalboard([Limiter(threshold_db=-1.5, release_ms=80)])(mix[None, :].astype(np.float32), SR)[0]
     sf.write(out, mix, SR)
+    vo = [(tl.ST[k], tl.ST[k] + tl.D[k]) for k in tl.ST]
+    if song: return song_underlay(out, vo, song, swell=swell)
     import music
-    return music.underlay(out, [(tl.ST[k], tl.ST[k] + tl.D[k]) for k in tl.ST], duck_db=-14, seed=seed)
+    return music.underlay(out, vo, duck_db=-14, seed=seed)
 
 def render(frame_fn, out, f0, f1, maxrate="16M", bufsize="32M"):
     tmp = out[:-4] + ".tmp.mp4"
@@ -392,3 +394,25 @@ def render(frame_fn, out, f0, f1, maxrate="16M", bufsize="32M"):
     p.stdin.close(); p.wait()
     if p.returncode == 0: os.replace(tmp, out)
     return p.returncode
+
+def song_underlay(mix_path, vo_intervals, song_path, level_db=-20, duck_db=-12, swell=None):
+    """Halverton-Song unter die Mischung legen (geloopt), unter Sprache leiser; swell=(t0,t1) dort voll."""
+    import pyloudnorm as pln
+    from pedalboard import Pedalboard, Limiter
+    y, sr = sf.read(mix_path, dtype="float32")
+    if y.ndim > 1: y = y.mean(1)
+    a, sr2 = sf.read(song_path, dtype="float32")
+    if a.ndim > 1: a = a.mean(1)
+    reps = int(np.ceil(len(y) / len(a))) + 1; mus = np.tile(a, reps)[:len(y)]
+    ml = pln.Meter(sr).integrated_loudness(a); mus = mus * 10 ** ((level_db - ml) / 20)
+    g = np.ones(len(y), np.float32)
+    for t0, t1 in vo_intervals: g[int(t0 * sr):int(t1 * sr)] = 10 ** (duck_db / 20)
+    if swell:
+        g[int(swell[0] * sr):int(swell[1] * sr)] = np.maximum(g[int(swell[0] * sr):int(swell[1] * sr)], 10 ** (6 / 20))
+    sm = int(sr * .25); g = np.convolve(g, np.ones(sm) / sm, mode="same")
+    fade = np.minimum(1, np.arange(len(y)) / (sr * .3)) * np.minimum(1, (len(y) - np.arange(len(y))) / (sr * .8))
+    z = y + mus * g * fade
+    l = pln.Meter(sr).integrated_loudness(z); z = pln.normalize.loudness(z, l, -14.0)
+    z = Pedalboard([Limiter(threshold_db=-1.5, release_ms=80)])(z[None, :].astype(np.float32), sr)[0]
+    z *= 10 ** ((-14 - pln.Meter(sr).integrated_loudness(z)) / 20)
+    sf.write(mix_path, z, sr); return round(pln.Meter(sr).integrated_loudness(z), 1)

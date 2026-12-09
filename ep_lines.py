@@ -15,7 +15,7 @@ L_G2 = [
  ("g2f2", "P", "And the champions, Sovereign Wolves? We beat them six-three.", None),
  ("g2g", "D", "And one man carried us through it.", None),
  ("g2h", "P", "MichealOlise. Sixteen goals. The most assists of the whole season.", "Michael Olise. Sixteen goals. The most assists of the whole season."),
- ("g2i", "D", "Rating eighty-nine. Welcome to the Hall of Legends, Michael.", None),
+ ("g2i", "D", "Rating eighty-six. Welcome to the Hall of Legends, Michael.", None),
  ("g2i2", "D", "And mark: twenty-seven saves. The most in the whole league.", None),
  ("g2j", "R", "And our top scorer? Ethan. The goalkeeper. Eighteen goals.", None),
  ("g2k", "D", "Don't ask. Season nineteen has started, we're third, and nobody panic.", None),

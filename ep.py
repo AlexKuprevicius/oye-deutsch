@@ -104,7 +104,7 @@ if V == "ze":
 else:
     L = L_G2
     tl = Timeline(L, {"g2a": 0.25, "g2b": 0.3, "g2b2": 0.25, "g2c": 0.6, "g2d": 0.7, "g2e": 0.35, "g2f": 0.6, "g2f2": 0.35, "g2g": 0.6, "g2h": 0.4, "g2i": 0.35, "g2i2": 0.5, "g2j": 0.7, "g2k": 0.35, "g2l": 0.6},
-                  {"g2l": 2.0}, {"STILL", "TIER", "ONE!", "NEVER", "THREE", "DAYS,", "FOURTEENTH", "DOWN,", "REAL", "VIEWER", "LOST", "FOUR-SEVEN.", "FIVE-THREE", "TWENTY-ONE", "STILL", "CHAMPIONS,", "SIX-THREE.", "CARRIED", "MICHEALOLISE.", "SIXTEEN", "ASSISTS", "EIGHTY-NINE.", "LEGENDS,", "TWENTY-SEVEN", "SAVES.", "GOALKEEPER.", "EIGHTEEN", "THIRD,", "PANIC.", "GREAT", "ESCAPE.", "TWO."})
+                  {"g2l": 2.0}, {"EIGHTY-SIX.", "STILL", "TIER", "ONE!", "NEVER", "THREE", "DAYS,", "FOURTEENTH", "DOWN,", "REAL", "VIEWER", "LOST", "FOUR-SEVEN.", "FIVE-THREE", "TWENTY-ONE", "STILL", "CHAMPIONS,", "SIX-THREE.", "CARRIED", "MICHEALOLISE.", "SIXTEEN", "ASSISTS", "LEGENDS,", "TWENTY-SEVEN", "SAVES.", "GOALKEEPER.", "EIGHTEEN", "THIRD,", "PANIC.", "GREAT", "ESCAPE.", "TWO."})
     SC = {"news": 0.0, "recap": tl.ST["g2c"] - 0.35, "grim": tl.ST["g2d"] - 0.4, "safe": tl.ST["g2f"] - 0.4, "legend": tl.ST["g2g"] - 0.4, "mark": tl.ST["g2i2"] - 0.35,
           "ethan": tl.ST["g2j"] - 0.4, "s19": tl.ST["g2k"] - 0.3, "title": tl.ST["g2l"] - 0.35}
     ORDER = ["news", "recap", "grim", "safe", "legend", "mark", "ethan", "s19", "title"]
@@ -183,7 +183,7 @@ else:
         im = to_image(s); rays(im, 540, 700, T, (255, 214, 90, 34)); d = ImageDraw.Draw(im)
         d.text((540, 170), "HALL OF LEGENDS", font=F(96), fill=GOLDC, anchor="mm", stroke_width=6, stroke_fill=INK)
         if T > tl.ST["g2h"] - 0.2:
-            k = ease(clamp((T - tl.ST["g2h"] + 0.2) / 0.7)); card(im, 540, int(lerp(1500, 720, k)), 1.55, "MichealOlise", 89, "ST", "LEGEND · S18", T)
+            k = ease(clamp((T - tl.ST["g2h"] + 0.2) / 0.7)); card(im, 540, int(lerp(1500, 720, k)), 1.55, "MichealOlise", 86, "ST", "LEGEND · S18", T)
         if T > tl.wt("g2h", "sixteen") - 0.1 and T < tl.ST["g2i"] + 0.5:
             k = pop(T, tl.wt("g2h", "sixteen") - 0.1); d.rounded_rectangle([60, 1080, 60 + 420 * min(1, k), 1200], 22, fill=(18, 14, 16), outline=GOLDC, width=6)
             if k > .6: d.text((270, 1140), "16 GOALS", font=F(70), fill=WHITE, anchor="mm")
@@ -268,6 +268,8 @@ if __name__ == "__main__":
     if a == "info": print(V, round(tl.END, 2), {k: round(v, 2) for k, v in SC.items()})
     elif a == "stills":
         for t in map(float, sys.argv[2:]): frame(int(t * FPS)).save(f"/home/claude/work/{V}_{t:.2f}.jpg", quality=85)
-    elif a == "audio": print("LUFS", build_audio(tl, FX, f"mix_{V}.wav", seed=len(V) * 31))
+    elif a == "audio":
+        last = max(tl.ST[k] + tl.D[k] for k in tl.ST)
+        print("LUFS", build_audio(tl, FX, f"mix_{V}.wav", seed=len(V) * 31, song="/home/claude/ha/song_chant.wav", swell=(last + 0.2, tl.END)))
     elif a == "part":
         i, n = int(sys.argv[2]), int(sys.argv[3]); print(render(frame, f"{V}_part{i}.mp4", tl.N * i // n, tl.N * (i + 1) // n, *MAXR))
