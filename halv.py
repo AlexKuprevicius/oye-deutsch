@@ -137,15 +137,15 @@ def ron(ctx, x, feet, s=1.0, talk=False, T=0.0):
     bl = (T * 0.31 + .5) % 3.6 < 0.12
     for ex in (-24, 24):
         if bl: ctx.move_to(ex - 13, -310); ctx.line_to(ex + 13, -310); ctx.set_source_rgb(*INK_C); ctx.set_line_width(3.5); ctx.stroke(); continue
-        circle(ctx, ex, -310, 14, rgb(250, 250, 250), 3.5); circle(ctx, ex + 1, -310, 6, INK_C)
-    circle(ctx, 0, -288, 12, rgb(236, 140, 130), 3)
+        circle(ctx, ex, -312, 12, rgb(236, 236, 236), 3.5); circle(ctx, ex + 1, -312, 5, INK_C)
     op = (0.4 + 0.6 * abs(math.sin(T * 12))) if talk else 0
-    ctx.save(); ctx.translate(0, -250); ctx.scale(1, max(0.18, op * 0.7)); ctx.arc(0, 0, 14, 0, 2 * math.pi); ctx.restore(); fill_stroke(ctx, rgb(110, 40, 40), 2.5)
-    ctx.save(); ctx.translate(0, -274); ctx.scale(1, 0.24); ctx.arc(0, 0, 44, 0, 2 * math.pi); ctx.restore()
-    fill_stroke(ctx, rgb(236, 236, 236), 2.5)
+    ctx.save(); ctx.translate(0, -258); ctx.scale(1, max(0.15, op * 0.6)); ctx.arc(0, 0, 14, 0, 2 * math.pi); ctx.restore(); fill_stroke(ctx, rgb(110, 40, 40), 2.5)
+    ctx.new_path(); ctx.move_to(-56, -276); ctx.curve_to(-30, -286, 30, -286, 56, -276); ctx.curve_to(30, -260, -30, -260, -56, -276); ctx.close_path()
+    fill_stroke(ctx, rgb(214, 216, 222), 2.5)
+    circle(ctx, 0, -290, 12, rgb(236, 140, 130), 3)
     # Mütze
-    ctx.new_path(); ctx.move_to(-68, -336); ctx.curve_to(-66, -404, 66, -404, 68, -336); ctx.close_path(); fill_stroke(ctx, rgb(122, 86, 60), lw)
-    rrect(ctx, -66, -346, 168, 20, 4); fill_stroke(ctx, rgb(122, 86, 60), lw)
+    ctx.new_path(); ctx.move_to(-72, -344); ctx.curve_to(-70, -392, 70, -392, 72, -344); ctx.close_path(); fill_stroke(ctx, rgb(122, 86, 60), lw)
+    rrect(ctx, -62, -352, 176, 22, 4); fill_stroke(ctx, rgb(122, 86, 60), lw)
     # Tablett mit Orangen
     ctx.save(); ctx.translate(0, -112); ctx.scale(1, 0.24); ctx.arc(0, 0, 118, 0, 2 * math.pi); ctx.restore(); fill_stroke(ctx, rgb(212, 214, 210), lw)
     for i, ox in enumerate((-80, -42, 0, 42, 82)):
