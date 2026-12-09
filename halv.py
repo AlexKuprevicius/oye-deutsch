@@ -141,7 +141,7 @@ def ron(ctx, x, feet, s=1.0, talk=False, T=0.0):
     op = (0.4 + 0.6 * abs(math.sin(T * 12))) if talk else 0
     ctx.save(); ctx.translate(0, -258); ctx.scale(1, max(0.15, op * 0.6)); ctx.arc(0, 0, 14, 0, 2 * math.pi); ctx.restore(); fill_stroke(ctx, rgb(110, 40, 40), 2.5)
     ctx.new_path(); ctx.move_to(-56, -276); ctx.curve_to(-30, -286, 30, -286, 56, -276); ctx.curve_to(30, -260, -30, -260, -56, -276); ctx.close_path()
-    fill_stroke(ctx, rgb(214, 216, 222), 2.5)
+    fill_stroke(ctx, rgb(34, 28, 26), 2.5)
     circle(ctx, 0, -290, 12, rgb(236, 140, 130), 3)
     # Mütze
     ctx.new_path(); ctx.move_to(-72, -344); ctx.curve_to(-70, -392, 70, -392, 72, -344); ctx.close_path(); fill_stroke(ctx, rgb(122, 86, 60), lw)
