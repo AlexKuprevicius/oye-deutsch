@@ -94,19 +94,22 @@ def corner_cast(ctx, T, ron_mode=None, dale_mode="talk"):
 # ---------- Szenen
 def sc_room(fi, T, loop):
     s, ctx = new_surface(); dressing(ctx, T); squad(ctx, T, "sad")
-    dale(ctx, 250, 1900, 1.05, "cheer" if T < S["hf1"] + 1 else "talk", tl.talking("D", T), T); held_phone(ctx, 340, 1420, 1.3)
-    ron(ctx, 880, 2010, 1.0, tl.talking("R", T), T)
+    dale(ctx, 300, 1830, 1.3, "phone", tl.talking("D", T), T)
+    glow = 0.5 + 0.5 * math.sin(T * 6)
+    g_ = cairo.RadialGradient(300, 1830 - 1.3 * 268, 10, 300, 1830 - 1.3 * 330, 280); g_.add_color_stop_rgba(0, .55, 1, .6, .22 + .06 * glow); g_.add_color_stop_rgba(1, .55, 1, .6, 0)
+    ctx.rectangle(0, 1100, 680, 800); ctx.set_source(g_); ctx.fill()
+    ron(ctx, 830, 1900, 1.05, tl.talking("R", T), T)
     im = to_image(s); d = ImageDraw.Draw(im); scoreboard(d, T); ad_chip(d)
     if loop or T > kw("hf1", "phone") - 0.15: stamp(im, 560, 620, "ON HIS PHONE?!", 5 if loop else T - kw("hf1", "phone") + 0.15, col=RED, rot=-7, size=110)
     if T > kw("hf2", "bought") - 0.1: big_text(d, "\"I BOUGHT A CLUB\"", 860, 96, GOLDC, pop(T, kw("hf2", "bought") - 0.1))
     if T > kw("hf3", "money") - 0.1: stamp(im, 760, 1060, "WITH WHAT MONEY?!", T - kw("hf3", "money") + 0.1, col=RED, rot=6, size=80)
     return im
 def sc_logo(fi, T, loop):
-    v = T - SC["logo"]; s, ctx = new_surface(); dressing(ctx, T, 0.55)
+    v = T - SC["logo"]; s, ctx = new_surface(); dressing(ctx, T, 0.55 * min(1, v / 0.4))
     im = to_image(s); rays(im, 540, 820, T, (240, 200, 80, 40)); d = ImageDraw.Draw(im)
     k = ease(clamp(v / 0.6)); scr = Image.new("RGBA", (600, 1334), (24, 70, 40, 255)); sd = ImageDraw.Draw(scr)
     l = LOGO.resize((520, int(LOGO.height * 520 / LOGO.width)), Image.LANCZOS); scr.alpha_composite(l, (40, 330))
-    phone(im, scr, 540, 860, lerp(0.35, 1.05, k), tilt=lerp(-25, 0, k), glare_t=T)
+    phone(im, scr, lerp(300, 540, k), lerp(1480, 860, k), lerp(0.13, 1.05, k), tilt=lerp(-8, 0, k), glare_t=T)
     if v > 0.6: stamp(im, 540, 1560, "YOU PLONKER", T - SC["logo"] - 0.6, col=GOLDC, rot=-6, size=110) if T > kw("hf4", "plonker") - 0.1 else None
     s2, c2 = new_surface(); corner_cast(c2, T); im.alpha_composite(to_image(s2)); ad_chip(ImageDraw.Draw(im))
     return im
@@ -236,19 +239,19 @@ for k in ORDER[1:]: FX.append(("whoosh", SC[k] - 0.12, 0.3))
 for t_ in SH: FX.append(("thump", t_, 0.4))
 
 def camera2(im, T, fi):
-    z = 1.04 + 0.035 * math.sin(T * 1.3); cx, cy, sh = 540 + math.sin(T * 1.7) * 18, 960 + math.cos(T * 1.3) * 14, 0.0
+    z = 1.04 + 0.025 * math.sin(T * 1.1); cx, cy, sh = 540 + math.sin(T * 1.3) * 9, 960 + math.cos(T * 1.1) * 7, 0.0
     for t_ in KT:
         v = T - t_
-        if 0 < v < 0.45: k = math.sin(clamp(v / 0.1) * math.pi / 2) * (1 - clamp((v - 0.1) / 0.35)); z += 0.13 * k; sh += 6 * math.sin(T * 70) * k
+        if 0 < v < 0.45: k = math.sin(clamp(v / 0.1) * math.pi / 2) * (1 - clamp((v - 0.1) / 0.35)); z += 0.09 * k
     for t_ in SH:
-        if 0 < T - t_ < 0.4: sh += 24 * math.sin(T * 90) * (1 - (T - t_) / 0.4); z += 0.13 * (1 - (T - t_) / 0.4)
+        if 0 < T - t_ < 0.4: sh += 9 * math.sin(T * 60) * (1 - (T - t_) / 0.4); z += 0.08 * (1 - (T - t_) / 0.4)
     for j, k in enumerate(ORDER[1:]):
         v = T - SC[k]
-        if 0 <= v < 0.4: e = 1 - ease(v / 0.4); z += 0.45 * e; cx += (1 if j % 2 else -1) * 240 * e
+        if 0 <= v < 0.4: e = 1 - ease(v / 0.4); z += 0.35 * e; cx += (1 if j % 2 else -1) * 110 * e
     sc = scene_at(T)
     if sc in ("room", "door", "aged", "field"):
         for c_, (fx, fy) in FOC.items():
-            if tl.talking(c_, T): z += 0.08; cx = lerp(cx, fx, 0.25); cy = lerp(cy, fy, 0.2)
+            if tl.talking(c_, T): z += 0.06; cx = lerp(cx, fx, 0.18); cy = lerp(cy, fy, 0.14)
     im = apply_cam(im, z, cx, cy, sh)
     for t_ in SH:
         if 0 < T - t_ < 0.12: im = Image.blend(im.convert("RGB"), Image.new("RGB", (W, H), (255, 255, 255)), 0.3 * (1 - (T - t_) / 0.12)).convert("RGBA")

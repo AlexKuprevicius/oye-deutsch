@@ -69,10 +69,19 @@ def dale(ctx, x, feet, s=1.0, mode="talk", talk=False, T=0.0, look=0.0):
         arms = [(-70, -310, -150, -300 + math.sin(ph) * 3), (70, -310, 150, -300 - math.sin(ph) * 3)]
     elif mode == "angry":
         sh = math.sin(ph * 5) * 6; arms = [(-70, -310, -95, -390 + sh), (70, -310, 95, -390 - sh)]
+    elif mode == "phone":
+        arms = [(-70, -310, -40, -258), (70, -310, 40, -262)]
     else:
         g = math.sin(ph) * 10 if talk else 0; arms = [(-70, -310, -145, -290 + g), (70, -310, 145, -290 - g)]
     for (x0, y0, x1, y1) in arms:
-        limb(ctx, x0, y0, x1, y1, 34, MAR, lw, CREAM); circle(ctx, x1, y1, 17, SKIN, 3.5)
+        limb(ctx, x0, y0, x1, y1, 34, MAR, lw, CREAM)
+        if mode != "phone": circle(ctx, x1, y1, 17, SKIN, 3.5)
+    if mode == "phone":                                     # Handy in beiden Händen, Bildschirm zu ihm
+        ctx.save(); ctx.translate(0, -268); ctx.rotate(-0.06 + math.sin(T * 1.7) * 0.03)
+        rrect(ctx, -44, -76, 88, 132, 14); fill_stroke(ctx, rgb(24, 24, 28), 4)
+        rrect(ctx, -36, -68, 72, 116, 9); ctx.set_source_rgb(*rgb(60, 70, 80)); ctx.fill()
+        ctx.restore()
+        for hx, hy in ((-40, -258), (40, -262)): circle(ctx, hx, hy, 17, SKIN, 3.5)
     # Badge + Pfeife
     circle(ctx, -40, -268, 15, CREAM, 2.5)
     ctx.set_source_rgb(*MAR); ctx.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(13)
@@ -106,7 +115,8 @@ def dale(ctx, x, feet, s=1.0, mode="talk", talk=False, T=0.0, look=0.0):
     for ex in (-28, 28):
         if bl: ctx.move_to(ex - 18, -432); ctx.line_to(ex + 18, -432); ctx.set_source_rgb(*INK_C); ctx.set_line_width(4); ctx.stroke(); continue
         circle(ctx, ex, -432, 18, rgb(250, 250, 250), 4)
-        circle(ctx, ex + 2 + look * 5, -433, 6.5, INK_C); circle(ctx, ex + 4 + look * 5, -436, 2, rgb(255, 255, 255))
+        dy = 8 if mode == "phone" else 0
+        circle(ctx, ex + 2 + look * 5, -433 + dy, 6.5, INK_C); circle(ctx, ex + 4 + look * 5, -436 + dy, 2, rgb(255, 255, 255))
     if mode == "angry":
         for ex, d in ((-30, 1), (30, -1)): ctx.move_to(ex - 20 * d, -466); ctx.line_to(ex + 18 * d, -456); ctx.set_source_rgb(*INK_C); ctx.set_line_width(5); ctx.stroke()
     # Nase
