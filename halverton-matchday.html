@@ -379,7 +379,7 @@ body.combo{overflow:hidden;background:#000}
 
 <script>/* Versions-Schutz 28.11.: alte Versionen dürfen nichts mehr speichern, doppelte Fenster werden gemeldet */
 (function () {
-  const BUILD_N = 2026121001; window.HAL_BUILD = BUILD_N;
+  const BUILD_N = 2026121002; window.HAL_BUILD = BUILD_N;
   let stored = 0; try { stored = +localStorage.getItem('hal-build') || 0; } catch (e) {}
   window.HAL_RO = stored > BUILD_N;
   if (!window.HAL_RO) try { localStorage.setItem('hal-build', String(BUILD_N)); } catch (e) {}
@@ -1576,7 +1576,11 @@ function setPiece(x, y, p, title, sub) {
   const outf = S.pl.filter(q => q.team === 0 && !q.gk), named = outf.filter(q => q.name !== '???');
   const st = (named.length ? named : outf).sort((a, b) => a.y - b.y)[Math.floor(Math.random() * Math.min(3, (named.length || outf.length)))];
   st.x = x; st.y = y + .03; S.ball.owner = st; S.ball.x = x; S.ball.y = y; S.lastPass = null;
-  SFX.whistle(); banner(title, sub, RED, 2.2); S.phase = 'setpiece'; S.phaseT = 1.6; S.setP = { p, shooter: st };
+  SFX.whistle(); S.phase = 'setpiece'; S.phaseT = 1.6; S.setP = { p, shooter: st };
+  // v8.4b (Idee Ethan/Akay/Tay): Freistoß in den Strafraum – Schütze bekommt die Vorlage, wenn der Kopfball sitzt
+  const hd = title === 'FREE KICK' && Math.random() < .5 ? named.filter(q => q !== st).sort(() => Math.random() - .5)[0] : null;
+  if (hd) { hd.x = rnd(.4, .6); hd.y = .1; S.phaseT = 1.8; S.setP = { p: clamp(.24 * MOD('us') * strUs(hd), .08, .4), shooter: hd, taker: st }; banner(title, `@${st.name} whips it in… @${hd.name} goes up!`, RED, 2.2); }
+  else banner(title, sub, RED, 2.2);
 }
 
 function kickoff(team) {
@@ -1728,7 +1732,7 @@ function update(dt) {
     if (rp && !rp.s2 && S.t >= rp.start + rp.dur - .25) { rp.s2 = 1; SFX.cheer(2.2); SFX.horn(0, .7); S.lights = Math.max(S.lights, 2); }
     if (S.phaseT <= 0) { S.rp = null; S.rp2 = null; kickoff(S.kickTeam); S.phase = 'play'; SFX.whistle(); } return;
   }
-  if (S.phase === 'setpiece') { S.phaseT -= dt; moveAll(dt * .3); snap(); if (S.setP && S.setP.taker && S.setP.shooter) { const tk = S.setP.taker, sh_ = S.setP.shooter, k = clamp((1.0 - S.phaseT) / .55); tk.x = tk.x < .5 ? .03 : .97; tk.y = .02; if (k >= 1) { S.ball.owner = sh_; S.ball.x = sh_.x; S.ball.y = sh_.y; } else if (k > 0) { S.ball.owner = null; S.ball.x = tk.x + (sh_.x - tk.x) * k; S.ball.y = tk.y + (sh_.y - tk.y) * k - Math.sin(k * Math.PI) * .04; } else { S.ball.owner = tk; } } if (S.penK && S.penK.dir && S.phaseT > 1.2) S.phaseT = 1.2; if (S.phaseT <= 0) { S.phase = 'play'; if (S.penK) penShoot(); else shoot(S.setP.shooter, S.setP.p); } return; }
+  if (S.phase === 'setpiece') { S.phaseT -= dt; moveAll(dt * .3); snap(); if (S.setP && S.setP.taker && S.setP.shooter) { const tk = S.setP.taker, sh_ = S.setP.shooter, k = clamp((1.0 - S.phaseT) / .55); if (S.setP.corner) { tk.x = tk.x < .5 ? .03 : .97; tk.y = .02; } if (k >= 1) { S.ball.owner = sh_; S.ball.x = sh_.x; S.ball.y = sh_.y; if (!S.setP.aDone) { S.setP.aDone = 1; if (tk.team === 0 && tk.name !== '???') S.lastPass = { from: tk, to: sh_ }; } } else if (k > 0) { S.ball.owner = null; S.ball.x = tk.x + (sh_.x - tk.x) * k; S.ball.y = tk.y + (sh_.y - tk.y) * k - Math.sin(k * Math.PI) * .04; } else { S.ball.owner = tk; } } if (S.penK && S.penK.dir && S.phaseT > 1.2) S.phaseT = 1.2; if (S.phaseT <= 0) { S.phase = 'play'; if (S.penK) penShoot(); else shoot(S.setP.shooter, S.setP.p); } return; }
   const dm = dt / speed(); S.min += dm;
   if (!SEASON.mins) SEASON.mins = {};
   try { warmList().forEach(n => { const k = Object.keys(SEASON.mins).find(x => nk(x) === nk(n)) || n; SEASON.mins[k] = (SEASON.mins[k] || 0) + dm * .25; }); } catch (e) {}
@@ -3905,7 +3909,7 @@ function cornerHeader() {
   c.x = rnd(.4, .6); c.y = .09; S.lastPass = null;
   if (tk) { tk.x = Math.random() < .5 ? .03 : .97; tk.y = .02; S.ball.owner = tk; S.ball.x = tk.x; S.ball.y = tk.y; } else { S.ball.owner = c; S.ball.x = c.x; S.ball.y = c.y; }
   SFX.whistle(); banner('CORNER', tk ? `@${tk.name} swings it in… @${c.name} goes up!` : `@${c.name} goes up for the header…`, '#2f4f7a', 2); S.phase = 'setpiece'; S.phaseT = 1.8;
-  S.setP = { p: clamp(.28 * MOD('us') * strUs(c), .09, .45), shooter: c, taker: tk || null }; log(`Ecke: ${tk ? tk.name + ' tritt, ' : ''}${c.name} (${lab(c.i)}) köpft`); return true;
+  S.setP = { p: clamp(.28 * MOD('us') * strUs(c), .09, .45), shooter: c, taker: tk || null, corner: true }; log(`Ecke: ${tk ? tk.name + ' tritt, ' : ''}${c.name} (${lab(c.i)}) köpft`); return true;
 }
 // ---------- Regen-Geräusch sauber stoppen ----------
 function wxStop() { if (WX.src) { try { WX.src.stop(); } catch (e) {} WX.src = null; } S.wx = null; }
