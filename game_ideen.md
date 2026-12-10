@@ -100,3 +100,36 @@ Stand: 03.12.2026 · Grundregel: Abos und Belohnungen sind nur Optik, das Spiel 
 - [ ] Bande ohne Sponsor: im Wechsel „⭐ HALVERTON MEMBERS' CLUB · N MEMBERS · GOLD CARD · PRISM CROWN · SAME GAME FOR EVERYONE“ – N automatisch aus der Member-Liste; KEIN „Subscribe“-Aufruf im Bild
 - [ ] Member-Tor: kurz goldenes „⭐ MEMBER GOAL“ auf der Bande
 - [ ] Regie-Schalter „Sponsor“: echter Sponsor ersetzt den Club-Text
+
+## Folge 2 „The Great Escape“ (09.12.) – Notizen
+- [ ] Klassenerhalt Saison 18 geschafft (≈35 Pkt aus 30), Grimhollow erst 4:7, später 5:3
+- [ ] PFLICHT: eigener Part für MichealOlise – neu in der Hall of Legends (S18 T1), Rating 89, Top-Torschütze #2 (16) + meiste Vorlagen S18 (7), Schatztruhe im LIVE
+- [ ] Ethan Torschützenkönig S18 (18), mark meiste Paraden (27)
+- [ ] (Araujo, 09.12.) B-Team / Akademie: zweites Spiel parallel oder im Wechsel, damit mehr Leute spielen (vgl. Tay: „150 Spieler = Akademie“). Kurzfristig: Wartezeit-Priorität sichtbarer machen (wer lange auf der Bank sitzt, kommt zuerst)
+- [ ] Positions-Varianten im Chat erkennen (striker, 9, ⚽ …), weil TikTok-Filter „ST“ teils blockt (Bombony, 09.12.)
+- [ ] (Tay, 09.12.) Rollen-Stats mit Wirkung im Spiel: Keeping erhöht Paradenchance (nie 100 %, z. B. 40 % → max. 70–80 %), Shooting erhöht Torchance (z. B. 25 % → 50 %, gegen Top-Keeper runter bis 5 %); 1-gegen-1 vs. Verteidiger in der Nähe berücksichtigen; jeder baut seinen eigenen „Build“. Wichtig: Effekte klein halten, damit Neue weiter Tore schießen (Fairness, Tier-1-Schwierigkeit unverändert)
+
+## Tay (09.12.)
+- Absteigen ist Teil des Spaßes; neue Spieler starten eh nicht in Tier 1, Tier 1 mit 8/11 Neuen ist logischerweise brutal
+- Zufalls-Momente pro Liga wieder mehr nutzen (Tier 8 Hund läuft aufs Feld, Tier 6 Möwe klaut den Ball) und auch Specials für obere Ligen
+- Protestierende Fans bei schlechtem Spiel: Schiri beschimpfen, „VAR!“-Rufe, Banner gegen den Vorstand – NICHT gegen einzelne Spieler (keine echten Zuschauernamen), keine Fackeln
+- Untere Ligen gefährlicher: schlechte Plätze, mehr Verletzungen, härtere Zweikämpfe (Tier 3–4 „tödlicher“ als Tier 1)
+- Gag „Torwart mit 100 Toren“ – passt zur neuen Keeper-Ecke (v8.3)
+
+## Bagel (09.12.)
+- Will als OG sichtbaren Beweis (Sonderkarte/Handschuhe/Name) für sich und Tay
+- Vorschlag: „Club Architect“ 🏗️-Abzeichen mit Zähler für jede umgesetzte Idee – für alle erreichbar, nur Optik (Bagel + Tay starten oben)
+
+## hayden (09.12.)
+- Kurze Jubel-Animation nach Toren (Torschütze läuft zur Eckfahne, Kniesrutscher, Mitspieler springen drauf) – max. 2–3 s, FPS prüfen; Name-Banner + Chant gibt es schon
+
+## SkibidiSigma123 (09.12.) + Tay
+- „Halverton Ultras“: eigener Fanblock in der Kurve, Choreo (Tifo) beim Anpfiff, Trommeln/Gesänge, bei schlechtem Spiel Protest-Banner (REF OUT, VAR?!, BOARD OUT) – nie gegen Spieler; keine Schlägereien/Fackeln (TikTok-Richtlinien) → „Ultras“ statt „Hooligans“
+- Video-Teaser geplant (Credit Skibidi + Tay)
+
+## Tay (09.12. spät)
+- Außenverteidiger (LB/RB) sollen bei gegnerischen Angriffen zum Ball gehen und pressen statt an der Seitenlinie mitzulaufen
+
+## Bagel (09.12. spät) – Spielzeit
+- Ethan S19: 1.743 Min (Platz 2 Ryan 1.148, Bagel 615, Tay 604) → Rotation wieder durchziehen
+- Regie: ⏱️-Warnung, wenn ein Spieler eine volle Halbzeit am Stück drin ist

@@ -1,0 +1,11 @@
+- 10.12.: Omar (OG, 'Brooo why am I never in the vids im og') muss ins Video
+- 10.12.: James ('I never get game time bro') muss ins Video, zusammen mit Omar
+- 10.12.: Fox ('bro i never get subbed') muss ins Video, zusammen mit Omar und James
+- 10.12.: caiden ('bro i never get subbed', ist NEU) – Gag: neu und beschwert sich schon
+- 10.12.: ryanhurst19l (Founder + Super Fan) – 'I love getting rinsed in the video like I shared a room with the mascot' → Gag mit Maskottchen-Orange
+- 10.12.: T.Ivanov ('Bro if everyone is in the video i wan to be there too')
+- 10.12.: lvb09876 (schrieb nur 'cb')
+- 10.12.: N🦠/N + lila Emoji ('put me in the vid too') – Name genau prüfen
+- 10.12.: ALLES in eine Folge: „The Complaints Department“ (8 Leute) + am Ende Ultras-Teaser (Dale nachts im Büro, Trommeln, Banner „THE ULTRAS ARE COMING“, Credit Skibidi + Tay)
+- Achtung Länge ~95–100 s → maxrate auf ~7,5M senken, sonst > 100 MB (GitHub)
+- 10.12.: Kiaan mit rein (Fox/caiden-Szene, 'only 1 second' → 14 Spiele, 362 Min, Best XI)
