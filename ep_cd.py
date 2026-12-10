@@ -9,15 +9,15 @@ NAMES = json.load(open("names.json"))
 d15 = len(_sf.read(VD + "cd15.wav")[0]) / 44100
 PRE = {"cd1": 0.25, "cd2": 0.6, "cd3": 0.15, "cd4": 0.5, "cd5": 0.7, "cd6": 0.2, "cd7": 0.7, "cd8": 0.2, "cd9": 0.7, "cd10": 0.2, "cd11": 0.3,
        "cd12": 0.7, "cd13": 0.15, "cd14": 0.15, "cd15": 0.7, "cd15b": -d15 + 0.06, "cd16": 0.2, "cd17": 0.3, "cd18": 0.15, "cd19": 0.7, "cd20": 0.2,
-       "cd21": 1.5, "cd22": 0.75, "cd23": 2.6}
-POST = {"cd11": 0.9, "cd14": 1.1, "cd18": 0.3, "cd22": 0.5, "cd23": 1.9}
+       "cd21": 1.5, "cd22": 0.75, "cd23": 4.8}
+POST = {"cd11": 0.9, "cd14": 1.1, "cd18": 0.3, "cd22": 0.5, "cd23": 2.3}
 KEYS = {"NINE", "COMPLAIN.", "REAL", "QUEUE.", "FRONT?", "FORTY", "ALWAYS", "NEVER", "O.G.!", "NOW.", "HAPPY?", "TWENTY-SEVEN", "EIGHTY", "NEXT.", "CB.",
         "POSITION,", "N.", "JUST", "SUBBED!", "ONE", "SECOND!", "ONCE,", "SCORED.", "YESTERDAY.", "FOURTEEN", "BEST", "ELEVEN.", "RINSED", "TWO.", "WORTH",
         "CAR", "PARK.", "WHO", "IN?"}
 tl = Timeline(L_CD, PRE, POST, KEYS, voice_dir=VD, tail=0.5)
 S = tl.ST
 SC = {"office": 0.0, "ivanov": S["cd2"] - 0.3, "ivanov2": S["cd4"] - 0.35, "omar": S["cd5"] - 0.35, "james": S["cd7"] - 0.35, "lvb": S["cd9"] - 0.35,
-      "n": S["cd12"] - 0.35, "subs": S["cd15"] - 0.35, "ryan": S["cd19"] - 0.35, "room": S["cd21"] - 1.35, "queue": S["cd22"] - 0.4, "ultras": S["cd23"] - 2.5}
+      "n": S["cd12"] - 0.35, "subs": S["cd15"] - 0.35, "ryan": S["cd19"] - 0.35, "room": S["cd21"] - 1.35, "queue": S["cd22"] - 0.4, "ultras": S["cd23"] - 4.7}
 ORDER = ["office", "ivanov", "ivanov2", "omar", "james", "lvb", "n", "subs", "ryan", "room", "queue", "ultras"]
 
 # Besetzung: Name-Schild, Hemd, Haare, Haut, Nummer
@@ -241,6 +241,30 @@ def sc_queue(fi, T, loop):
     big_text(d, "THE QUEUE", 330, 110, WHITE, pop(T, SC["queue"] + 0.15))
     if T > kword("cd22", "car") - 0.1: stamp(im, 380, 1000, "CAR PARK", T - kword("cd22", "car") + 0.1, col=RED, rot=-7, size=120)
     return im
+def ultra(ctx, x, y, s, T, i, kind=0, run=0.0):
+    mini(ctx, x, y, s, shirt=[rgb(26, 22, 26), MAR][i % 2], skin=SKS[i % 3], T=T, i=i, hair=rgb(30, 24, 22), run=run)
+    by = -abs(math.sin(T * 9 + i)) * 3 * run
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    ctx.new_path(); ctx.arc(0, -76 + by, 20.5, math.pi, 2 * math.pi); ctx.close_path(); fill_stroke(ctx, MAR, 2.6)          # Mütze
+    ctx.rectangle(-20.5, -82 + by, 41, 5); ctx.set_source_rgb(*rgb(242, 193, 78)); ctx.fill()
+    circle(ctx, 0, -98 + by, 6, rgb(242, 193, 78), 2.2)
+    for sx in (-1, 1):                                                                                                   # böse Augen
+        ctx.move_to(sx * 13, -78 + by); ctx.line_to(sx * 2, -73 + by); ctx.set_source_rgb(*INK_C); ctx.set_line_width(4.2); ctx.stroke()
+        ctx.rectangle(sx * 7 - 6, -76 + by, 12, 4.5); ctx.set_source_rgb(*SKS[i % 3]); ctx.fill()
+    rrect(ctx, -20, -63 + by, 40, 12, 5); fill_stroke(ctx, MAR, 2.2)                                                     # Schal
+    for k in range(4): ctx.rectangle(-18 + k * 10, -62 + by, 4, 10); ctx.set_source_rgb(*rgb(242, 193, 78)); ctx.fill()
+    if kind == 0: rrect(ctx, -22, -46 + by, 44, 11, 5); fill_stroke(ctx, SKS[i % 3], 2.2)                                # Arme verschränkt
+    elif kind == 1:                                                                                                       # Trommel
+        hit = abs(math.sin(T * 2 * math.pi)) ; ctx.save(); ctx.translate(0, -32 + by); ctx.scale(1, .55); ctx.arc(0, 0, 20, 0, 2 * math.pi); ctx.restore(); fill_stroke(ctx, rgb(240, 236, 226), 2.2)
+        ctx.move_to(-14, -46 - 8 * hit); ctx.line_to(-4, -34); ctx.move_to(14, -46 - 8 * (1 - hit)); ctx.line_to(4, -34); ctx.set_source_rgb(*INK_C); ctx.set_line_width(3); ctx.stroke()
+    elif kind == 2:                                                                                                       # Fahne
+        ctx.move_to(22, -20); ctx.line_to(22, -130); ctx.set_source_rgb(.85, .85, .85); ctx.set_line_width(3); ctx.stroke()
+        w_ = math.sin(T * 6 + i) * 6; ctx.move_to(22, -130); ctx.curve_to(40, -126 + w_, 56, -134 - w_, 74, -128); ctx.line_to(74, -100); ctx.curve_to(56, -106 - w_, 40, -98 + w_, 22, -102); ctx.close_path(); fill_stroke(ctx, MAR, 2)
+        ctx.rectangle(22, -120, 52, 5); ctx.set_source_rgb(*rgb(242, 193, 78)); ctx.fill()
+    elif kind == 3:                                                                                                       # Megafon
+        ctx.move_to(14, -64 + by); ctx.line_to(40, -76 + by); ctx.line_to(40, -50 + by); ctx.line_to(14, -58 + by); ctx.close_path(); fill_stroke(ctx, rgb(240, 200, 40), 2.2)
+    ctx.restore()
+
 def sc_ultras(fi, T, loop):
     v = T - SC["ultras"]; beat = (v % 0.5) < 0.08
     s, ctx = new_surface(); stadium(ctx, T, 0.15)
@@ -249,16 +273,24 @@ def sc_ultras(fi, T, loop):
         x = 70 + k * 120; y = 470 + (k % 2) * 40; w_ = math.sin(T * 6 + k) * 18
         ctx.move_to(x, y + 160); ctx.line_to(x, y); ctx.set_source_rgb(.8, .8, .8); ctx.set_line_width(5); ctx.stroke()
         ctx.move_to(x, y); ctx.line_to(x + 90, y + 20 + w_); ctx.line_to(x, y + 60); ctx.close_path(); fill_stroke(ctx, MAR if k % 2 else rgb(242, 193, 78), 3)
-    dale(ctx, 220, 1900, 0.85, "shrug", tl.talking("D", T), T)
+    wk = clamp((v - 1.6) / 3.0)
+    if wk > 0:
+        line = [(-3, 2), (-2, 0), (-1, 1), (0, 3), (1, 0), (2, 1), (3, 2)]
+        for j, (off, kind) in enumerate(sorted(line, key=lambda q: abs(q[0]), reverse=True)):
+            sc_ = lerp(2.0, 3.5, ease(wk)) * (1.0 if off else 1.1); x = 600 + off * lerp(90, 138, ease(wk)); y = lerp(1380, 1700, ease(wk)) + abs(off) * -22
+            ultra(ctx, x, y, sc_, T, j, kind, run=0.35)
+        tiny = lerp(1.0, 1.8, ease(wk)); ultra(ctx, 600, lerp(1440, 1840, ease(wk)) - abs(math.sin(T * 7)) * 40, tiny, T, 9, 0, run=1.0)
+    dale(ctx, 160, 1960, 0.8, "shrug", tl.talking("D", T), T)
     im = to_image(s); d = ImageDraw.Draw(im)
+    if wk > 0.15: shadow_text(d, (540, 1000), "HALVERTON ULTRAS", F(int(96 * min(1, pop(T, SC["ultras"] + 1.9)))) , RED, sw=8)
     u = ease(clamp((v - 0.5) / 1.0))
     if u > 0:
         w = 980 * u; d.rectangle([540 - w / 2, 660, 540 + w / 2, 900], fill=(122, 28, 46), outline=GOLDC, width=8)
         if u > .8: shadow_text(d, (540, 730), "THE ULTRAS", F(110), GOLDC, sw=7); shadow_text(d, (540, 840), "ARE COMING", F(90), WHITE, sw=6)
     if beat: d.rectangle([0, 0, W, H], outline=(242, 193, 78), width=14)
     if T > S["cd23"] + 0.3:
-        k = pop(T, S["cd23"] + 0.3, 0.35); shadow_text(d, (540, 1080), "COMING TO MATCHDAY LIVE", F(int(64 * min(1, k)) + 1), WHITE, sw=6)
-        d.text((540, 1180), "IDEA: SKIBIDISIGMA123 & TAY LISSA", font=F(44), fill=GOLDC, anchor="mm", stroke_width=5, stroke_fill=INK)
+        k = pop(T, S["cd23"] + 0.3, 0.35); shadow_text(d, (540, 470), "COMING TO MATCHDAY LIVE", F(int(64 * min(1, k)) + 1), WHITE, sw=6)
+        d.text((540, 560), "IDEA: SKIBIDISIGMA123 & TAY LISSA", font=F(44), fill=GOLDC, anchor="mm", stroke_width=5, stroke_fill=INK)
     return im
 
 D_ = tl.D
@@ -277,6 +309,29 @@ for k in ORDER[1:]: FX.append(("whoosh", SC[k] - 0.12, 0.3))
 for t_ in SH: FX.append(("thump", t_, 0.45))
 MAXR = ("10500k", "21M")
 
+def camera2(im, T, fi):
+    """Mehr Action: stärkere Punch-Zooms, leichtes Wackeln auf Schlagwörtern, Wisch-Übergänge, Beat-Wackler bei den Ultras."""
+    z = 1.05 + 0.04 * math.sin(T * 1.3); cx, cy, sh = 540 + math.sin(T * 1.7) * 22, 960 + math.cos(T * 1.3) * 18, 0.0
+    for t_ in KT:
+        v = T - t_
+        if 0 < v < 0.45:
+            k = math.sin(clamp(v / 0.1) * math.pi / 2) * (1 - clamp((v - 0.1) / 0.35)); z += 0.16 * k; sh += 7 * math.sin(T * 70) * k
+    for t_ in SH:
+        if 0 < T - t_ < 0.4: sh += 26 * math.sin(T * 90) * (1 - (T - t_) / 0.4); z += 0.15 * (1 - (T - t_) / 0.4)
+    for j, k in enumerate(ORDER[1:]):
+        v = T - SC[k]
+        if 0 <= v < 0.4: e = 1 - ease(v / 0.4); z += 0.5 * e; cx += (1 if j % 2 else -1) * 260 * e
+    if T > SC["ultras"]:
+        v = (T - SC["ultras"]) % 0.5
+        if v < 0.15: sh += 14 * math.sin(T * 80) * (1 - v / 0.15); z += 0.05 * (1 - v / 0.15)
+    for c_, (fx, fy) in FOC.items():
+        if tl.talking(c_, T): z += 0.08; cx = lerp(cx, fx, 0.25); cy = lerp(cy, fy, 0.2)
+    im = apply_cam(im, z, cx, cy, sh)
+    for t_ in SH:
+        if 0 < T - t_ < 0.12: im = Image.blend(im.convert("RGB"), Image.new("RGB", (W, H), (255, 255, 255)), 0.35 * (1 - (T - t_) / 0.12)).convert("RGBA")
+    return im
+KT = tl.key_times()
+
 def scene_at(T):
     s_ = ORDER[0]
     for k in ORDER:
@@ -285,7 +340,7 @@ def scene_at(T):
 def frame(fi):
     T = fi / FPS; loop = fi == 0 or T > tl.END - 0.4
     sc = LOOPSC if loop else scene_at(T); im = FRS[sc](fi, T, loop)
-    im = camera(im, T, tl, SC, ORDER, SH, FOC, fi) if not loop else apply_cam(im, 1.04, 540, 960)
+    im = camera2(im, T, fi) if not loop else apply_cam(im, 1.04, 540, 960)
     if not loop: tl.captions(ImageDraw.Draw(im), T, CAPY)
     return finish(im, fi)
 if __name__ == "__main__":
@@ -293,6 +348,22 @@ if __name__ == "__main__":
     if a == "info": print(round(tl.END, 2), {k: round(v, 2) for k, v in SC.items()})
     elif a == "stills":
         for t in map(float, sys.argv[2:]): frame(int(t * FPS)).save(f"/home/claude/work/cd_{t:.2f}.jpg", quality=85)
-    elif a == "audio": print("LUFS", build_audio(tl, FX, "mix_cd.wav", seed=41))
+    elif a == "audio":
+        print("LUFS", build_audio(tl, FX, "mix_cd.wav", seed=41))
+        import pyloudnorm as pln
+        from pedalboard import Pedalboard, Limiter
+        y, sr = _sf.read("mix_cd.wav", dtype="float32"); y = y.mean(1) if y.ndim > 1 else y
+        c, _ = _sf.read("song_chant.wav", dtype="float32"); c = c.mean(1) if c.ndim > 1 else c
+        i0 = int((SC["ultras"] + 0.3) * sr); seg = c[:len(y) - i0].copy()
+        seg *= 10 ** ((-17 - pln.Meter(sr).integrated_loudness(c)) / 20)
+        g = np.ones(len(seg), np.float32); g[:int(sr * .6)] = np.linspace(0, 1, int(sr * .6))
+        a0, a1 = int((S["cd23"] - SC["ultras"] - 0.45) * sr), int((S["cd23"] + D_["cd23"] - SC["ultras"]) * sr)
+        g[max(0, a0):a1] = 0.3; g = np.convolve(g, np.ones(int(sr * .2)) / int(sr * .2), mode="same")
+        g[-int(sr * .6):] *= np.linspace(1, 0, int(sr * .6))
+        y[i0:i0 + len(seg)] = y[i0:i0 + len(seg)] * 0.55 + seg * g
+        l = pln.Meter(sr).integrated_loudness(y); y = pln.normalize.loudness(y, l, -14.0)
+        y = Pedalboard([Limiter(threshold_db=-1.5, release_ms=80)])(y[None, :].astype(np.float32), sr)[0]
+        y *= 10 ** ((-14 - pln.Meter(sr).integrated_loudness(y)) / 20); _sf.write("mix_cd.wav", y, sr)
+        print("mit Song", round(pln.Meter(sr).integrated_loudness(y), 1))
     elif a == "part":
         i, n = int(sys.argv[2]), int(sys.argv[3]); print(render(frame, f"cd_part{i}.mp4", tl.N * i // n, tl.N * (i + 1) // n, *MAXR))

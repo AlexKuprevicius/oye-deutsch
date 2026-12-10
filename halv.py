@@ -155,7 +155,7 @@ def ron(ctx, x, feet, s=1.0, talk=False, T=0.0):
     ctx.restore()
 
 # ---------------- Mini-Spieler
-def mini(ctx, x, y, s=1.0, shirt=MAR, skin=None, num=None, T=0.0, i=0, hair=None, run=0.0):
+def mini(ctx, x, y, s=1.0, shirt=MAR, skin=None, num=None, T=0.0, i=0, hair=None, run=0.0, talk=False, expr="neutral", arms=None):
     skin = skin or SKS[i % 3]; hair = hair or HAIRS[i % 4]
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s); lw = 2.6
     ctx.save(); ctx.translate(0, 2); ctx.scale(1, 0.25); ctx.arc(0, 0, 22, 0, 2 * math.pi); ctx.restore(); ctx.set_source_rgba(0, 0, 0, 0.28); ctx.fill()
@@ -168,7 +168,35 @@ def mini(ctx, x, y, s=1.0, shirt=MAR, skin=None, num=None, T=0.0, i=0, hair=None
         e = ctx.text_extents(str(num)); ctx.move_to(-e.width / 2 - e.x_bearing, -37 + by + e.height / 2); ctx.show_text(str(num))
     circle(ctx, 0, -71 + by, 19, skin, lw)
     ctx.new_path(); ctx.arc(0, -73 + by, 19.5, math.pi * 1.02, math.pi * 1.98); ctx.close_path(); ctx.set_source_rgb(*hair); ctx.fill_preserve(); ctx.set_source_rgb(*INK_C); ctx.set_line_width(lw); ctx.stroke()
-    for ex in (-7, 7): circle(ctx, ex, -70 + by, 5.5, rgb(250, 250, 250), 1.8); circle(ctx, ex + .8, -70 + by, 2.2, INK_C)
+    blink = (T * 0.37 + i * 0.29) % 1.0 < 0.04
+    for ex in (-7, 7):
+        if blink: ctx.move_to(ex - 5, -70 + by); ctx.line_to(ex + 5, -70 + by); ctx.set_source_rgb(*INK_C); ctx.set_line_width(2); ctx.stroke()
+        else:
+            r_ = 6.5 if expr == "shock" else 5.5; circle(ctx, ex, -70 + by, r_, rgb(250, 250, 250), 1.8); circle(ctx, ex + .8, -70 + by, 2.2 if expr != "shock" else 1.6, INK_C)
+    ctx.set_source_rgb(*INK_C); ctx.set_line_width(2.6)                                     # Augenbrauen = Mimik
+    if expr == "angry":
+        for sx in (-1, 1): ctx.move_to(sx * 12, -79 + by); ctx.line_to(sx * 3, -75.5 + by); ctx.stroke()
+    elif expr in ("shock", "happy"):
+        for sx in (-1, 1): ctx.move_to(sx * 11, -80 + by); ctx.line_to(sx * 3, -81 + by); ctx.stroke()
+    elif expr == "sad":
+        for sx in (-1, 1): ctx.move_to(sx * 12, -76 + by); ctx.line_to(sx * 3, -79 + by); ctx.stroke()
+    my = -60 + by                                                                           # Mund (spricht = Lippenbewegung)
+    if talk:
+        op = 1.5 + 3.5 * abs(math.sin(T * 17 + i)) * (0.6 + 0.4 * abs(math.sin(T * 5.3 + i)))
+        ctx.save(); ctx.translate(0, my); ctx.scale(1, op / 4.0); ctx.arc(0, 0, 4.2, 0, 2 * math.pi); ctx.restore(); ctx.set_source_rgb(*rgb(90, 20, 30)); ctx.fill_preserve()
+        ctx.set_source_rgb(*INK_C); ctx.set_line_width(1.6); ctx.stroke()
+    elif expr == "shock":
+        ctx.new_path(); ctx.arc(0, my, 3.6, 0, 2 * math.pi); ctx.set_source_rgb(*rgb(90, 20, 30)); ctx.fill_preserve(); ctx.set_source_rgb(*INK_C); ctx.set_line_width(1.6); ctx.stroke()
+    elif expr == "happy":
+        ctx.new_path(); ctx.arc(0, my - 3, 6, 0.15 * math.pi, 0.85 * math.pi); ctx.set_source_rgb(*INK_C); ctx.set_line_width(2.2); ctx.stroke()
+    elif expr in ("angry", "sad"):
+        ctx.new_path(); ctx.arc(0, my + 4, 5, 1.2 * math.pi, 1.8 * math.pi); ctx.set_source_rgb(*INK_C); ctx.set_line_width(2.2); ctx.stroke()
+    else:
+        ctx.move_to(-4, my); ctx.line_to(4, my); ctx.set_source_rgb(*INK_C); ctx.set_line_width(2); ctx.stroke()
+    if arms == "up":                                                                        # Gesten
+        for sx in (-1, 1): limb(ctx, sx * 18, -50 + by, sx * 30, -88 + by + math.sin(T * 8 + sx) * 4, 5, skin, 1.8)
+    elif arms == "point":
+        limb(ctx, 18, -48 + by, 38, -58 + by, 5, skin, 1.8)
     ctx.restore()
 
 # ---------------- Hintergründe
