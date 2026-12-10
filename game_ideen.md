@@ -133,3 +133,28 @@ Stand: 03.12.2026 · Grundregel: Abos und Belohnungen sind nur Optik, das Spiel 
 ## Bagel (09.12. spät) – Spielzeit
 - Ethan S19: 1.743 Min (Platz 2 Ryan 1.148, Bagel 615, Tay 604) → Rotation wieder durchziehen
 - Regie: ⏱️-Warnung, wenn ein Spieler eine volle Halbzeit am Stück drin ist
+
+## Skibidi (10.12.) – Ecken
+- CMs treffen kaum, CBs ca. 10x mehr (Ecken-Kopfball nur CB/CDM/LB/RB) → bei Ecken auch CM/ST als Kopfballspieler (gewichtet), sichtbarer Eckenschütze an der Fahne
+
+## Tay (10.12.) – Spielzeit-Anteil
+- Prozent-Anzeige: wie viel der LIVE-Zeit jemand auf dem Platz stand (zur Benchwarmer-Liste) – passt zur ⏱️-Warnung (Bagel/Ethan)
+
+## Tay (10.12. abends)
+- Spielzeit-%: erst ab 30 Min. im LIVE werten (keine Durchreisenden); nur für Alex + Mods sichtbar
+- „Benchwarmer of the day“ ist unfair für Dauergäste (Wartezeit wächst immer) → stattdessen nach niedrigstem Spielzeit-% ranken (ab 30 Min.)
+- Langfrist-Idee „Tutorial vorbei“: nach Tier-1-Titel Neustart in „echter“ Liga ab Tier 8, Ratings halbiert, viel weniger Tore, jedes Tor gefeiert wie ein Titel (Prestige-Neustart, Story-tauglich)
+
+## Akay (10.12.)
+- Kapitän schießt Elfmeter und Freistöße (wenn auf dem Platz), Banner „CAPTAIN @Name steps up…“
+
+## Skibidi (10.12.) – ZMs sollen bei Ecken auch treffen (IVs treffen gefühlt 10x öfter), Eckenschütze sichtbar
+→ größtenteils schon in v8.4 (Kopfball-Gewichte CB 4 / CM 2, Schütze an der Fahne). Optional: CM auf 3, dazu „Abpraller an den Strafraumrand“ → ZM zieht ab
+
+## MichealOlise (10.12.) – Keeper lässt Ball manchmal abprallen → Nachschuss (Stürmer o. a.) nach Ecke oder Schuss, für beide Keeper
+
+## Bagel + Tay (10.12.) – neues Trikot-Design inkl. Sponsor-Logo; brauchen Spiel-Logo + Spielname
+## P_Moore420 (10.12.) – Burgerwagen für die Fans am Stadion („Deal!“ zugesagt) · möchte „dedicated lino“ (Linienrichter) sein
+
+## Rating (10.12., v8.4c umgesetzt) – ab 92 deutlich langsamer (99 erst bei ~34k Pkt statt ~13,8k)
+Idee ab 99: Prestige-Sterne ★ (alle ~5.000 Pkt einer, max 5), IMMORTAL-Karte + automatischer Platz in der Hall of Legends
