@@ -12,7 +12,7 @@
 - Figuren lebendig: Mund + Lippenbewegung bei jedem Sprecher (mini(talk=...)), Mimik (expr) und Gesten (arms) wo passend
 - Abwechslung: eigener Schauplatz + eigene Requisiten pro Folge, kein Standard-Bausatz (Zahlenbox/Stempel nicht in jeder Szene)
 - Story: Hook in den ersten 2 s, Wendung in der Mitte, Pointe am Ende
-- Mehr Action: camera2 (stärkere Punch-Zooms, Wisch-Übergänge, Beat-Wackler), Musik wo nicht gesprochen wird
+- Action OHNE Wackeln: ruhige Kamera (halv.camera), sanfte Zooms, Bewegung der Figuren, Stempel, Schnitte; Musik wo nicht gesprochen wird
 - Suchbegriffe in Caption/Titel (z. B. football cartoon, TikTok live game, football manager)
 - Kurze Clips sparsam: Profil wird von den langen Folgen geprägt
 - Profil sauber halten (keine Statusbilder/Slides im Feed)

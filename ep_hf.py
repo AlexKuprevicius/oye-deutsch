@@ -265,7 +265,7 @@ def scene_at(T):
 def frame(fi):
     T = fi / FPS; loop = fi == 0 or T > tl.END - 0.4
     sc = LOOPSC if loop else scene_at(T); im = FRS[sc](fi, T, loop)
-    im = camera2(im, T, fi) if not loop else apply_cam(im, 1.04, 540, 960)
+    im = camera(im, T, tl, SC, ORDER, SH, FOC, fi) if not loop else apply_cam(im, 1.04, 540, 960)
     if not loop: tl.captions(ImageDraw.Draw(im), T, CAPY)
     return finish(im, fi)
 if __name__ == "__main__":

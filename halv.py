@@ -344,22 +344,19 @@ def finish(im, fi):
     return Image.fromarray(arr.clip(0, 255).astype(np.uint8))
 
 def camera(im, T, tl, SC, ORDER, SH, FOC, fi):
-    """Schmackes: Drift, Punch-Zoom auf Schlagwörter, Zoom-Übergang, Wackler/Blitz bei Stempeln, Fahrt zum Sprecher."""
-    z = 1.04 + 0.03 * math.sin(T * 0.9); cx, cy, sh = 540 + math.sin(T * 1.1) * 14, 960 + math.cos(T * .9) * 12, 0.0
+    """Ruhige Kamera (ab 10.12.): sanfte Drift, kurze Zooms auf Schlagwörter, weiche Zoom-Übergänge, KEIN Wackeln."""
+    z = 1.04 + 0.015 * math.sin(T * 0.8); cx, cy = 540 + math.sin(T * 0.9) * 5, 960 + math.cos(T * 0.7) * 4
     for t_ in tl.key_times():
         v = T - t_
-        if 0 < v < 0.45: z += 0.1 * math.sin(clamp(v / 0.12) * math.pi / 2) * (1 - clamp((v - 0.12) / 0.33))
+        if 0 < v < 0.5: z += 0.05 * math.sin(clamp(v / 0.15) * math.pi / 2) * (1 - clamp((v - 0.15) / 0.35))
     for t_ in SH:
-        if 0 < T - t_ < 0.35: sh = 20 * math.sin(T * 90) * (1 - (T - t_) / 0.35); z += 0.12 * (1 - (T - t_) / 0.35)
+        if 0 < T - t_ < 0.35: z += 0.04 * (1 - (T - t_) / 0.35)
     for k in ORDER[1:]:
         v = T - SC[k]
-        if 0 <= v < 0.35: z += 0.35 * (1 - ease(v / 0.35))
+        if 0 <= v < 0.45: z += 0.18 * (1 - ease(v / 0.45))
     for c_, (fx, fy) in FOC.items():
-        if tl.talking(c_, T): z += 0.07; cx = lerp(cx, fx, 0.22); cy = lerp(cy, fy, 0.18)
-    im = apply_cam(im, z, cx, cy, sh)
-    for t_ in SH:
-        if 0 < T - t_ < 0.12: im = Image.blend(im.convert("RGB"), Image.new("RGB", (W, H), (255, 255, 255)), 0.35 * (1 - (T - t_) / 0.12)).convert("RGBA")
-    return im
+        if tl.talking(c_, T): z += 0.05; cx = lerp(cx, fx, 0.12); cy = lerp(cy, fy, 0.1)
+    return apply_cam(im, z, cx, cy, 0.0)
 
 # ---------------- Ton: eigene Effekte (synthetisch)
 SR = 44100
