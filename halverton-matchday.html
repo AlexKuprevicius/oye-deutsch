@@ -379,7 +379,7 @@ body.combo{overflow:hidden;background:#000}
 
 <script>/* Versions-Schutz 28.11.: alte Versionen dürfen nichts mehr speichern, doppelte Fenster werden gemeldet */
 (function () {
-  const BUILD_N = 2026120901; window.HAL_BUILD = BUILD_N;
+  const BUILD_N = 2026121001; window.HAL_BUILD = BUILD_N;
   let stored = 0; try { stored = +localStorage.getItem('hal-build') || 0; } catch (e) {}
   window.HAL_RO = stored > BUILD_N;
   if (!window.HAL_RO) try { localStorage.setItem('hal-build', String(BUILD_N)); } catch (e) {}
@@ -838,17 +838,24 @@ function oldestSlot(cand) {   // wer am längsten drin ist – frisch Eingewechs
 const BENCHT = {};
 function waitAcc() { try { const now = Date.now(), last = window._waitLast || now; window._waitLast = now; const d = Math.min(30, (now - last) / 1000); if (!C || !d) return; const A = window._waitA || (window._waitA = lsGet('hal-wait') || {}), T_ = window._waitT || (window._waitT = {}); C.bench.forEach(n => { const k = nk(n); A[k] = A[k] || { n, s: 0 }; A[k].s += d; A[k].n = n; T_[k] = T_[k] || { n, s: 0 }; T_[k].s += d; T_[k].n = n; }); if (!window._waitSv || now - window._waitSv > 60000) { window._waitSv = now; lsSet('hal-wait', A); } } catch (e) {} }
 function waitTop(o) { return Object.values(o || {}).sort((a, b) => b.s - a.s).slice(0, 8).map(x => [x.n, Math.round(x.s)]); }
-function benchTick() { waitAcc();   // alle 5 s: Wartezeit + Aktivität anzeigen, stille Leute nach 15 Min. von der Bank nehmen
+const SES = {};   // v8.4: Spielzeit-Anteil in diesem LIVE (Idee Tay Lissa)
+function sesAcc() { const now = Date.now(), d = Math.min(30, (now - (window._sesLast || now)) / 1000); window._sesLast = now; if (!C || !d) return;
+  const run = !!(S && S.phase && S.phase !== 'pre' && S.phase !== 'end');
+  (C.xi || []).forEach(n => { if (!n || n === '???') return; const k = nk(n); SES[k] = SES[k] || { n, on: 0, seen: 0 }; SES[k].seen += d; if (run) SES[k].on += d; });
+  (C.bench || []).forEach(n => { const k = nk(n); SES[k] = SES[k] || { n, on: 0, seen: 0 }; SES[k].seen += d; }); }
+function sesPct(n) { const x = SES[nk(n)]; return x && x.seen > 60 ? Math.round(100 * x.on / x.seen) : null; }
+function benchTick() { waitAcc(); sesAcc();   // alle 5 s: Wartezeit + Aktivität anzeigen, stille Leute nach 15 Min. von der Bank nehmen
   const box = document.getElementById('benchList'); if (!box || !C) return; const now = Date.now(), act = TF.act || {};
   C.bench.forEach(n => { if (!BENCHT[nk(n)]) BENCHT[nk(n)] = now; });
   { const so = C.bench.slice().sort((a, b) => BENCHT[nk(a)] - BENCHT[nk(b)]); if (so.join('|') !== C.bench.join('|')) { C.bench = so; document.getElementById('bench').value = C.bench.join(', '); fillSubs(); pushCfg(); } }
   const gone = C.bench.filter(n => now - Math.max(act[nk(n)] || 0, BENCHT[nk(n)]) > 15 * 60000);
   if (!window._bwT || now - window._bwT > 60000) { window._bwT = now; pushCfg(); }   // Wartezeit im Bild jede Minute aktualisieren
   if (gone.length) { C.bench = C.bench.filter(n => !gone.includes(n)); document.getElementById('bench').value = C.bench.join(', '); gone.forEach(n => delete BENCHT[nk(n)]); fillSubs(); pushCfg(); }
-  if (!box.offsetParent) return;
+  if (!box.offsetParent && !window._forceBench) return;
   const rows = C.bench.map(n => ({ n, w: Math.floor((now - BENCHT[nk(n)]) / 60000), a: Math.floor((now - Math.max(act[nk(n)] || 0, BENCHT[nk(n)])) / 60000) })).sort((x, y) => y.w - x.w);
-  const html = rows.length ? rows.map(r => `<div class="brow${r.a >= 10 ? ' idle' : ''}" data-n="${encodeURIComponent(r.n)}"><b></b><span>wartet ${r.w} Min. · ${r.a < 1 ? 'gerade aktiv' : 'aktiv vor ' + r.a + ' Min.'}</span></div>`).join('') : '<div style="opacity:.6">Bank ist leer.</div>';
-  if (box._h !== html) { box._h = html; box.innerHTML = html; box.querySelectorAll('.brow').forEach(d => { d.querySelector('b').textContent = decodeURIComponent(d.dataset.n); }); }
+  const hot = (C.xi || []).filter(n => n && n !== '???' && SES[nk(n)] && SES[nk(n)].seen > 600 && sesPct(n) >= 60).map(n => `${n} ${sesPct(n)}%`);
+  const html = (hot.length ? `<div class="brow" style="border-color:#e0a030"><span>⏱ Viel Spielzeit heute: ${hot.join(' · ').replace(/[<>&]/g, '')}</span></div>` : '') + (rows.length ? rows.map(r => { const pc = sesPct(r.n); return `<div class="brow${r.a >= 10 ? ' idle' : ''}" data-n="${encodeURIComponent(r.n)}"><b></b><span>wartet ${r.w} Min. · ${r.a < 1 ? 'gerade aktiv' : 'aktiv vor ' + r.a + ' Min.'}${pc !== null ? ' · heute ' + pc + '% gespielt' : ''}</span></div>`; }).join('') : '<div style="opacity:.6">Bank ist leer.</div>');
+  if (box._h !== html) { box._h = html; box.innerHTML = html; box.querySelectorAll('.brow[data-n]').forEach(d => { d.querySelector('b').textContent = decodeURIComponent(d.dataset.n); }); }
 }
 setInterval(() => { try { benchTick(); } catch (e) {} }, 5000);
 function toBench(n) { if (inTeam(n)) return false; C.bench.push(n); document.getElementById('bench').value = C.bench.join(', '); return true; }
@@ -1357,7 +1364,7 @@ function newState() {
   };
 }
 const DIFF = { easy: { us: 1.25, them: .7, tk: .75, sh: .8, lab: 'EASY' }, normal: { us: 1, them: 1, tk: 1, sh: 1, lab: 'NORMAL' }, hard: { us: .95, them: 1.07, tk: 1.06, sh: 1.05, lab: 'HARD' }, brutal: { us: .86, them: 1.18, tk: 1.16, sh: 1.1, lab: 'BRUTAL' }, vhard: { us: .9, them: 1.12, tk: 1.11, sh: 1.07, lab: 'VERY HARD' } };
-try { if (!lsGet('hal-dif83')) { if (lsGet('hal-dif') === 'easy') lsSet('hal-dif', 'hard'); lsSet('hal-dif83', 1); } } catch (e) {}
+try { if (!lsGet('hal-dif83')) { lsSet('hal-dif', 'hard'); lsSet('hal-dif83', 1); } } catch (e) {}
 let DIF = DIFF[lsGet('hal-dif')] || DIFF.normal;
 function speed() { return S.len * 60 / 45; }
 
@@ -1721,7 +1728,7 @@ function update(dt) {
     if (rp && !rp.s2 && S.t >= rp.start + rp.dur - .25) { rp.s2 = 1; SFX.cheer(2.2); SFX.horn(0, .7); S.lights = Math.max(S.lights, 2); }
     if (S.phaseT <= 0) { S.rp = null; S.rp2 = null; kickoff(S.kickTeam); S.phase = 'play'; SFX.whistle(); } return;
   }
-  if (S.phase === 'setpiece') { S.phaseT -= dt; moveAll(dt * .3); snap(); if (S.penK && S.penK.dir && S.phaseT > 1.2) S.phaseT = 1.2; if (S.phaseT <= 0) { S.phase = 'play'; if (S.penK) penShoot(); else shoot(S.setP.shooter, S.setP.p); } return; }
+  if (S.phase === 'setpiece') { S.phaseT -= dt; moveAll(dt * .3); snap(); if (S.setP && S.setP.taker && S.setP.shooter) { const tk = S.setP.taker, sh_ = S.setP.shooter, k = clamp((1.0 - S.phaseT) / .55); tk.x = tk.x < .5 ? .03 : .97; tk.y = .02; if (k >= 1) { S.ball.owner = sh_; S.ball.x = sh_.x; S.ball.y = sh_.y; } else if (k > 0) { S.ball.owner = null; S.ball.x = tk.x + (sh_.x - tk.x) * k; S.ball.y = tk.y + (sh_.y - tk.y) * k - Math.sin(k * Math.PI) * .04; } else { S.ball.owner = tk; } } if (S.penK && S.penK.dir && S.phaseT > 1.2) S.phaseT = 1.2; if (S.phaseT <= 0) { S.phase = 'play'; if (S.penK) penShoot(); else shoot(S.setP.shooter, S.setP.p); } return; }
   const dm = dt / speed(); S.min += dm;
   if (!SEASON.mins) SEASON.mins = {};
   try { warmList().forEach(n => { const k = Object.keys(SEASON.mins).find(x => nk(x) === nk(n)) || n; SEASON.mins[k] = (SEASON.mins[k] || 0) + dm * .25; }); } catch (e) {}
@@ -1787,6 +1794,7 @@ function moveAll(dt) {
     if (p.gk) { tx = .5 + (b.x - .5) * .25; ty = p.hy; }
     else if (b.owner === p) { tx = p.x + Math.sin(S.t * 1.3 + p.i) * .05; ty = p.y + dir * .12; sp = .085; }
     else if (chaser[p.team] === p) { tx = b.x; ty = b.y; sp = .13; }
+    else if (p.team === 0 && poss === 1 && b.y > .45 && (lab(p.i) === 'LB' || lab(p.i) === 'LWB' ? b.x < .5 : (lab(p.i) === 'RB' || lab(p.i) === 'RWB') ? b.x > .5 : false) && Math.hypot(b.x - p.x, b.y - p.y) < .35) { tx = b.x; ty = b.y + .03; sp = .12; }   // v8.4: LB/RB gehen drauf
     else { const push = poss === p.team ? dir * .1 : -dir * .04; tx = p.hx + (b.x - .5) * .3; ty = p.hy + push + (b.y - .5) * .38; }
     tx = clamp(tx, .04, .96); ty = clamp(ty, .03, .97);
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
@@ -3886,13 +3894,18 @@ function cornerHeader() {
       S.setP = { p: clamp(.2 * MOD('us') * strUs(gk), .06, .3), shooter: gk }; say(`The keeper's going up! @${gk.name}, GO!`, 'gkup'); log(`Ecke: Torwart ${gk.name} geht mit nach vorne`); return true;
     }
   }
-  const cbs = S.pl.filter(p => p.team === 0 && !p.gk && ['CB', 'CDM', 'LB', 'RB', 'LWB', 'RWB'].includes(lab(p.i)) && p.name !== '???');
+  // v8.4 (Idee SkibidiSigma123): auch CM und Stürmer gehen zum Kopfball, Verteidiger etwas öfter
+  const HW = { CB: 4, CDM: 3, LB: 2, RB: 2, LWB: 2, RWB: 2, CM: 2, CAM: 1.5, ST: 2, CF: 2, LW: .7, RW: .7, LM: .7, RM: .7 };
+  const cbs = S.pl.filter(p => p.team === 0 && !p.gk && p.name !== '???' && HW[lab(p.i)]);
   if (!cbs.length) return false;
-  const c = cbs[Math.floor(Math.random() * cbs.length)];
+  let r_ = Math.random() * cbs.reduce((a_, p) => a_ + HW[lab(p.i)], 0), c = cbs[0];
+  for (const p of cbs) { r_ -= HW[lab(p.i)]; if (r_ <= 0) { c = p; break; } }
+  const tk = S.pl.filter(p => p.team === 0 && !p.gk && p !== c && p.name !== '???').sort((a_, b_) => (['LW', 'RW', 'LM', 'RM', 'CAM', 'CM'].includes(lab(b_.i)) ? 1 : 0) - (['LW', 'RW', 'LM', 'RM', 'CAM', 'CM'].includes(lab(a_.i)) ? 1 : 0))[0];
   S.pl.filter(p => p.team === 0 && p !== c && !p.gk).forEach(p => { if (p.y > .3) p.y = Math.max(.15, p.y - .25); });
-  c.x = rnd(.4, .6); c.y = .09; S.ball.owner = c; S.ball.x = c.x; S.ball.y = c.y; S.lastPass = null;
-  SFX.whistle(); banner('CORNER', `@${c.name} goes up for the header…`, '#2f4f7a', 2); S.phase = 'setpiece'; S.phaseT = 1.6;
-  S.setP = { p: clamp(.28 * MOD('us') * strUs(c), .09, .45), shooter: c }; log(`Ecke: ${c.name} (${lab(c.i)}) köpft`); return true;
+  c.x = rnd(.4, .6); c.y = .09; S.lastPass = null;
+  if (tk) { tk.x = Math.random() < .5 ? .03 : .97; tk.y = .02; S.ball.owner = tk; S.ball.x = tk.x; S.ball.y = tk.y; } else { S.ball.owner = c; S.ball.x = c.x; S.ball.y = c.y; }
+  SFX.whistle(); banner('CORNER', tk ? `@${tk.name} swings it in… @${c.name} goes up!` : `@${c.name} goes up for the header…`, '#2f4f7a', 2); S.phase = 'setpiece'; S.phaseT = 1.8;
+  S.setP = { p: clamp(.28 * MOD('us') * strUs(c), .09, .45), shooter: c, taker: tk || null }; log(`Ecke: ${tk ? tk.name + ' tritt, ' : ''}${c.name} (${lab(c.i)}) köpft`); return true;
 }
 // ---------- Regen-Geräusch sauber stoppen ----------
 function wxStop() { if (WX.src) { try { WX.src.stop(); } catch (e) {} WX.src = null; } S.wx = null; }
