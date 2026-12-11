@@ -242,6 +242,7 @@ body.combo{overflow:hidden;background:#000}
         <div class="btns">
           <button id="champBtn" class="primary" type="button">🏆 Meisterfeier<small>kommt auch automatisch</small></button>
           <button id="awardsBtn" class="primary" type="button">🏅 Saison-Awards<small>Boot, Assists, Minuten, Paraden + Player of the Season</small></button>
+          <button id="awardsPrevBtn" type="button">⏪ Awards der letzten Saison<small>falls die neue Saison schon gestartet wurde – holt die Ehrung nach und trägt sie in die Hall of Legends ein</small></button>
           <button id="potsBtn" type="button">⭐ Player of the Season<small>nur die Wahl</small></button>
           <button id="legendsBtn" type="button">🏛 Hall of Legends<small>öffnen / schließen · läuft nicht mehr automatisch</small></button>
           <button id="hallTabL" type="button">🏛 Reiter Legends</button><button id="hallTabR" type="button">📜 Reiter Records</button><button id="hallTabS" type="button">😬 Reiter Shame</button><button id="hallTabT" type="button">🌙 Reiter Tonight</button><button id="hallUp" type="button">▲ hoch</button><button id="hallDn" type="button">▼ runter</button>
@@ -380,7 +381,7 @@ body.combo{overflow:hidden;background:#000}
 
 <script>/* Versions-Schutz 28.11.: alte Versionen dürfen nichts mehr speichern, doppelte Fenster werden gemeldet */
 (function () {
-  const BUILD_N = 2026121102; window.HAL_BUILD = BUILD_N;
+  const BUILD_N = 2026121103; window.HAL_BUILD = BUILD_N;
   let stored = 0; try { stored = +localStorage.getItem('hal-build') || 0; } catch (e) {}
   window.HAL_RO = stored > BUILD_N;
   if (!window.HAL_RO) try { localStorage.setItem('hal-build', String(BUILD_N)); } catch (e) {}
@@ -646,7 +647,7 @@ function startControl() {
   document.getElementById('soonBtn').addEventListener('click', () => send({ t: 'soon', min: +document.getElementById('soonMin').value }));
   document.getElementById('last2Btn').addEventListener('click', () => send({ t: 'last2', next: document.getElementById('nextLive').value.trim().slice(0, 40) }));
   document.getElementById('byeBtn').addEventListener('click', () => send({ t: 'bye', next: document.getElementById('nextLive').value.trim().slice(0, 40) }));
-  const KEYS = ['hal-season-v2', 'hal-legends', 'hal-capt', 'hal-cfg', 'hal-dif', 'hal-hats', 'hal-days', 'hal-supp', 'hal-renamed', 'hal-cup', 'hal-cuphist', 'hal-firsts', 'hal-badges', 'hal-members', 'hal-subs', 'hal-nums', 'hal-srec', 'hal-wait', 'hal-mascot', 'hal-trophies', 'hal-prestige', 'hal-shame', 'hal-ms', 'hal-stlvl', 'hal-red2', 'hal-form', 'hal-tierseen', 'hal-cups', 'hal-founders1', 'hal-sponsor'];
+  const KEYS = ['hal-season-v2', 'hal-legends', 'hal-capt', 'hal-cfg', 'hal-dif', 'hal-hats', 'hal-days', 'hal-supp', 'hal-renamed', 'hal-cup', 'hal-cuphist', 'hal-firsts', 'hal-badges', 'hal-members', 'hal-subs', 'hal-nums', 'hal-srec', 'hal-wait', 'hal-mascot', 'hal-trophies', 'hal-prestige', 'hal-shame', 'hal-ms', 'hal-stlvl', 'hal-red2', 'hal-form', 'hal-tierseen', 'hal-cups', 'hal-founders1', 'hal-sponsor', 'hal-sess'];
   const dump = () => { const o = { app: 'halverton-matchday', at: new Date().toISOString() }; KEYS.forEach(k => o[k] = lsGet(k)); return o; };
   document.getElementById('dataCopy').addEventListener('click', async () => {
     const d = dump(), sv = d['hal-season-v2'] || {}; let txt = `HALVERTON DATEN (${new Date().toLocaleString('de-DE')})\n`;
@@ -675,6 +676,7 @@ function startControl() {
   document.getElementById('cdBtn').addEventListener('click', () => send({ t: 'countdown', sec: 60, len: +document.getElementById('len').value }));
   document.getElementById('champBtn').addEventListener('click', () => send({ t: 'ov', k: 'champ' }));
   document.getElementById('awardsBtn').addEventListener('click', () => send({ t: 'ov', k: 'awards' }));
+  document.getElementById('awardsPrevBtn').addEventListener('click', () => send({ t: 'ov', k: 'awardsPrev' }));
   document.getElementById('potsBtn').addEventListener('click', () => send({ t: 'ov', k: 'pots' }));
   { const mb = document.getElementById('megaBtn'); const lbl = () => { mb.firstChild.textContent = `⚡ MEGA MATCH 15 v 15: ${MEGA ? 'AN' : 'aus'}`; mb.classList.toggle('primary', MEGA); }; lbl();
     mb.addEventListener('click', () => { if (!['pre', 'full'].includes(C.phase)) { mb.querySelector('small').textContent = 'erst nach Abpfiff oder vor dem Anpfiff möglich'; return; }
@@ -1497,11 +1499,12 @@ function startWalk() {
 }
 function startCer(kind) {
   if (kind === 'mascot') { S.cer = { steps: [{ k: 'mascot', dur: 48, opts: ['SIR JUICE', 'CLEMENTINO', 'VITAMIN STEVE'], votes: [0, 0, 0], voted: {}, sug: {}, sugN: {} }], i: 0, t0: S.t, said: -1, kind }; SFX.drum(0); SFX.drum(.25); say('Right, lads. Our orange needs a name. Type 1, 2 or 3. Or your own idea.'); return; }
-  const ss = SEASON, names = Object.keys(Object.assign({}, ss.scorers, ss.assists, ss.mins, ss.saves));
+  let ss = SEASON; if (kind === 'awardsPrev') { const pv = SEASON.prev && SEASON.prev.stats; if (!pv || !pv.season) { log('Keine Daten der letzten Saison gefunden'); return; } ss = pv; kind = 'awards'; }   // v8.6b: Awards der letzten Saison nachholen
+  const names = Object.keys(Object.assign({}, ss.scorers, ss.assists, ss.mins, ss.saves));
   const best = f => names.map(n => [n, sget(ss[f], n)]).sort((a, b) => b[1] - a[1])[0];
   const steps = [];
   if (kind === 'awards') {
-    steps.push({ k: 'title', dur: 3.2, v: 'awards' });
+    steps.push({ k: 'title', dur: 3.2, v: 'awards', tier: ss.tier, season: ss.season });
     [['GOLDEN BOOT', 'scorers', 'GOALS', 'boot'], ['PLAYMAKER', 'assists', 'ASSISTS', 'play'], ['IRON MAN', 'mins', 'MINUTES', 'iron'], ['GOLDEN GLOVE', 'saves', 'SAVES', 'glove'], ['BEST DEFENDER', 'csd', 'CLEAN SHEETS', 'd_bestdef'], ['TACKLE MACHINE', 'tk', 'TACKLES', null]].forEach(([t, f, u, v]) => { const b = best(f); if (b && b[1] > 0) steps.push({ k: 'award', dur: 5, t, n: b[0], val: Math.floor(b[1]), u, v }); });
   }
   if (kind === 'awards' || kind === 'keeper') {
@@ -2415,7 +2418,7 @@ function drawCer() {
   const c = S.cer; if (!c) return; const st = c.steps[c.i], a = S.t - c.t0;
   g.fillStyle = (st.k === 'legends' || c.manual) ? 'rgba(10,8,6,.94)' : 'rgba(10,8,6,.78)'; g.fillRect(0, 0, W, H);
   if (c.manual) { [['🏛 LEGENDS', 150], ['📜 RECORDS', 410], ['😬 SHAME', 670], ['🌙 TONIGHT', 930]].forEach(([l, x], j) => { const on = c.i === j; rr(x - 120, 262, 240, 72, 36); g.fillStyle = on ? GOLD : 'rgba(30,24,20,.95)'; g.fill(); g.lineWidth = 4; g.strokeStyle = GOLD; g.stroke(); fitT(l, x, 299, 30, 210, on ? INK : GOLD); }); }
-  if (st.k === 'title') { const k = outBack(clamp(a / .4)); g.save(); g.translate(540, 820); g.scale(k, k); T('SEASON', 0, -90, 120, '#fff', 'center', null, 12); T('AWARDS', 0, 50, 180, GOLD, 'center', null, 14); g.restore(); T(`TIER ${SEASON.tier} · SEASON ${SEASON.season}`, 540, 1040, 50, CRM); }
+  if (st.k === 'title') { const k = outBack(clamp(a / .4)); g.save(); g.translate(540, 820); g.scale(k, k); T('SEASON', 0, -90, 120, '#fff', 'center', null, 12); T('AWARDS', 0, 50, 180, GOLD, 'center', null, 14); g.restore(); T(`TIER ${st.tier || SEASON.tier} · SEASON ${st.season || SEASON.season}`, 540, 1040, 50, CRM); }
   if (st.k === 'award') {
     const k = outBack(clamp(a / .4)); T(st.t, 540, 520, 110 * k + 1, GOLD, 'center', null, 12);
     if (a > .6) { cardAt({ n: st.n, pos: '' }, 540, 980, .95 * outBack(clamp((a - .6) / .4)), Math.sin(a * 2) * .02); }
@@ -3893,7 +3896,7 @@ function ovToggle(k) {
   closeAllOv(); if (on) { voxOff(); return; }
   if (k === 'wall') startWall(); else if (k === 'gaz') startGaz(); else if (k === 'chron') { S.chron = { t0: S.t }; SFX.roll(0, .8); voice('chron'); }
   else if (k === 'cupTree') { if (CUP.br) { S.bracket = { t0: S.t, dur: 1e6 }; SFX.pop(); } else log('Noch kein Cup gestartet'); }
-  else if (['awards', 'legends', 'pots', 'keeper'].includes(k)) startCer(k); else if (k === 'champ') startChamp();
+  else if (['awards', 'awardsPrev', 'legends', 'pots', 'keeper'].includes(k)) startCer(k); else if (k === 'champ') startChamp();
 }
 function voxOff() { try { if (VOX.cur) VOX.cur.stop(); } catch (e) {} VOX.until = 0; }
 function closeAllOv() { S.calov = null; S.sprev = null; S.cab = null; S.bxi = null; S.overlay = { kind: 'none', until: S.t + .05 }; S.wall = null; S.gaz = null; S.chron = null; S.bracket = null; S.cer = null; S.champ = null; S.member = null; }
