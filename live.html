@@ -380,7 +380,7 @@ body.combo{overflow:hidden;background:#000}
 
 <script>/* Versions-Schutz 28.11.: alte Versionen dürfen nichts mehr speichern, doppelte Fenster werden gemeldet */
 (function () {
-  const BUILD_N = 2026121101; window.HAL_BUILD = BUILD_N;
+  const BUILD_N = 2026121102; window.HAL_BUILD = BUILD_N;
   let stored = 0; try { stored = +localStorage.getItem('hal-build') || 0; } catch (e) {}
   window.HAL_RO = stored > BUILD_N;
   if (!window.HAL_RO) try { localStorage.setItem('hal-build', String(BUILD_N)); } catch (e) {}
@@ -2023,7 +2023,7 @@ function drawPlayersTV() {
     const sc = m.s * (pre ? 1.35 : 1.15), y = m.y + (pre ? Math.sin(S.t * 2 + p.i) * 3 : 0);
     g.beginPath(); g.ellipse(m.x, y + 30 * sc, 20 * sc, 6 * sc, 0, 0, 7); g.fillStyle = b.owner === p ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.28)'; g.fill();
     const empty = p.team === 0 && p.name === '???';
-    const col = p.team === 0 ? (p.gk ? '#2e8a4c' : MAR) : (p.gk ? '#3b6db0' : '#c9a227');
+    const col = p.team === 0 ? (p.gk ? '#141110' : MAR) : (p.gk ? '#3b6db0' : '#c9a227');
     miniTV(m.x, y, sc, col, TV_SK[(p.i + p.team) % 4], p.num, p.i + p.team * 3, empty);
     if (p.team === 0) {
       const fs = Math.max(15, 24 * m.s * (pre ? 1.15 : 1)); g.font = `700 ${fs}px Poppins, sans-serif`; const tw = Math.min(g.measureText(p.name).width, 210);
@@ -2050,7 +2050,7 @@ function drawPlayers() {
     const x = px(p.x), y = py(p.y) + (pre ? Math.sin(S.t * 2 + p.i) * 3 : 0);
     g.beginPath(); g.ellipse(x, y + 22, 22, 8, 0, 0, 7); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill();
     const empty = p.team === 0 && p.name === '???';
-    const col = p.team === 0 ? (p.gk ? '#2e8a4c' : MAR) : (p.gk ? '#3b6db0' : '#c9a227');
+    const col = p.team === 0 ? (p.gk ? '#141110' : MAR) : (p.gk ? '#3b6db0' : '#c9a227');
     g.beginPath(); g.arc(x, y, pre ? 28 : 22, 0, 7); g.fillStyle = empty ? `rgba(255,255,255,${.2 + .1 * Math.sin(S.t * 5)})` : col; g.fill();
     g.lineWidth = 4; g.strokeStyle = b.owner === p ? '#fff' : INK; if (empty) g.setLineDash([8, 6]); g.stroke(); g.setLineDash([]);
     T(empty ? '?' : String(p.num), x, y + 1, pre ? 28 : 24, p.team === 0 ? CRM : INK);
@@ -2337,7 +2337,7 @@ function cardAt(c, x, y, sc, rot) {
   if (fno) { g.save(); rr(-w / 2, -h / 2, w, h, 34); g.clip(); g.translate(w / 2 - 20, -h / 2 + 20); for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, 720); g.lineTo(30, 720); g.closePath(); g.fillStyle = 'rgba(122,28,46,.10)'; g.fill(); } g.restore();
     for (let i = 0; i < 10; i++) { const sx = -w / 2 + 40 + ((i * 137) % (w - 80)), sy = -h / 2 + 40 + ((i * 211) % (h - 120)), tw = Math.max(0, Math.sin(S.t * 3 + i * 1.7)); if (tw < .05) continue; g.save(); g.translate(sx, sy); g.rotate(S.t + i); g.fillStyle = `rgba(255,255,255,${tw})`; g.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 4 : 15 * tw; g.lineTo(Math.cos(k * Math.PI / 4) * r, Math.sin(k * Math.PI / 4) * r); } g.closePath(); g.fill(); g.restore(); } }
   const sh = (S.t * 1.4) % 3; if (sh < 1) { g.save(); rr(-w / 2, -h / 2, w, h, 34); g.clip(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); const sx = -w + sh * w * 2.2; g.moveTo(sx, -h / 2); g.lineTo(sx + 60, -h / 2); g.lineTo(sx - 140, h / 2); g.lineTo(sx - 200, h / 2); g.fill(); g.restore(); }
-  T(String(st.ovr), -w / 2 + 70, -h / 2 + 72, 86, tier[2]); T(c.pos, -w / 2 + 70, -h / 2 + 134, 40, tier[2]); if (st.stars > 0) T('★'.repeat(st.stars), 40, -h / 2 + 36, 34, tier[2]);   // v8.5 Prestige-Sterne ab 99
+  T(String(st.ovr), -w / 2 + 70, -h / 2 + 72, 86, tier[2]); T(c.pos, -w / 2 + 70, -h / 2 + 134, 40, tier[2]); if (st.stars > 0) T('★'.repeat(st.stars), -w / 2 + 70, -h / 2 + 172, 24, tier[2]);   // v8.5 Prestige-Sterne ab 99
   if (CREST.complete && CREST.naturalWidth) g.drawImage(CREST, -w / 2 + 70 - 31, -h / 2 + 196 - 36, 62, 71); else { g.beginPath(); g.arc(-w / 2 + 70, -h / 2 + 196, 30, 0, 7); g.fillStyle = MAR; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); T('H', -w / 2 + 70, -h / 2 + 198, 34, CRM); }
   const skc = skinOf(c.n);
   if (ti >= 4 && !c.gold) {   // Legend-Look: wandernder Goldrahmen + Funkeln
@@ -2371,7 +2371,7 @@ function cardAt(c, x, y, sc, rot) {
     const sw = (S.t * .9) % 2.2; if (sw < 1) { const sx = -w + sw * w * 2.4, lg = g.createLinearGradient(sx - 120, 0, sx + 120, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,.85)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); rr(-w / 2 - 9, -h / 2 - 9, w + 18, h + 18, 41); g.lineWidth = 14; g.strokeStyle = lg; g.stroke(); }
     g.save(); g.translate(0, -h / 2 - 14); rr(-168, -30, 336, 60, 16); g.fillStyle = MAR; g.fill(); g.lineWidth = 5; g.strokeStyle = pg; g.stroke(); T(fno <= 4 ? `👑 ${fno} OF 4 · FOREVER` : `👑 MEMBER No. ${fno}`, 0, 1, 30, '#f2c14e'); g.restore();
   }
-  else if (isMember(c.n)) { rr(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 38); g.lineWidth = 10; g.strokeStyle = '#f2c14e'; g.stroke(); g.save(); g.translate(w / 2 - 92, -h / 2 + 92); g.rotate(.12); rr(-78, -20, 156, 40, 10); g.fillStyle = '#f2c14e'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); T('⭐ MEMBER', 0, 1, 24, '#2a1a00'); g.restore(); }
+  else if (isMember(c.n)) { rr(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 38); g.lineWidth = 10; g.strokeStyle = '#f2c14e'; g.stroke(); g.save(); g.translate(w / 2 - 92, -h / 2 + 92); g.rotate(.12); rr(-78, -20, 156, 40, 10); g.fillStyle = '#f2c14e'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.drawImage(kitSprite(MEMKIT), -76, -17, 38, 34); T('MEMBER', 18, 1, 24, '#2a1a00'); g.restore(); }
   cardBadges(c.n, w, h); cardBadges2(c.n, w, h);
   { const pn = prestigeN(); if (pn) T('★'.repeat(Math.min(5, pn)), 0, -h / 2 + 30, 34, '#ffe08a', 'center', null, 5); if (isConq(c.n)) { g.save(); g.translate(0, h / 2 - 6); rr(-170, -26, 340, 52, 14); g.fillStyle = '#1a1208'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#ffe08a'; g.stroke(); T('👑 CONQUEROR', 0, 0, 34, '#ffe08a'); g.restore(); } }
   if (c.tag) { g.save(); g.translate(0, -h / 2 - 4); g.rotate(.03); rr(-190, -34, 380, 64, 16); g.fillStyle = c.tag === 'DEBUT' ? '#1f6b3a' : '#b8860b'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); fitT(c.tag === 'DEBUT' ? 'DEBUT!' : c.tag, 0, -2, 44, 350, '#fff'); g.restore(); }
@@ -3193,12 +3193,13 @@ function oppKit(name) {
   const key = 'o:' + name + ':' + compOf(); if (KITC.has(key)) return KITC.get(key);
   const h = hashS(name); let c1 = KIT_COLS[h % KIT_COLS.length], c2 = KIT_COLS[(h >>> 5) % KIT_COLS.length]; if (c2 === c1) c2 = KIT_COLS[(h % KIT_COLS.length + 7) % KIT_COLS.length];
   let pat = KIT_PAT[(h >>> 9) % KIT_PAT.length], away = false;
-  const hk = halKit(); if (cdist(c1, hk.c1) < 120 || cdist(c1, '#2e8a4c') < 70) { away = true; const t = c1; c1 = cdist(c2, hk.c1) < 120 ? '#f5f5f5' : c2; c2 = t; }
+  const hk = halKit(); if (cdist(c1, hk.c1) < 120 || cdist(c1, '#141110') < 70) { away = true; const t = c1; c1 = cdist(c2, hk.c1) < 120 ? '#f5f5f5' : c2; c2 = t; }
   const k = { c1, c2, pat, away, id: key }; KITC.set(key, k); return k;
 }
+const GKKIT = { c1: '#141110', c2: '#3fbf5a', pat: 'gk', id: 'h:gk' }, MEMKIT = { c1: '#141110', c2: '#d4a017', pat: 'bm', id: 'h:mem' };   // v8.6: Torwart schwarz/grün, Members-Trikot schwarz/gold (nur Karte)
 function halKit() {
   const c = compOf(), k = 'h:' + c; if (KITC.has(k)) return KITC.get(k);
-  const m = { league: ['#7a1a2c', '#141110', 'bh'], grand: ['#141110', '#d4a017', 'bt'], flood: ['#f5f3ee', '#7a1a2c', 'ba'], anvil: ['#141110', '#d4a017', 'bt'], earth: ['#f5f3ee', '#7a1a2c', 'ba'] }[c] || ['#7a1a2c', '#141110', 'bh'];
+  const m = { league: ['#7a1a2c', '#141110', 'bh'], grand: ['#141110', '#d4a017', 'bt'], flood: ['#f5f3ee', '#7a1a2c', 'ba'], anvil: ['#141110', '#d4a017', 'bt'], earth: ['#f5f3ee', '#7a1a2c', 'ba'] }[c] || ['#7a1a2c', '#141110', 'bh'];   // v8.6: finale Trikots von Bagel & Tay Lissa
   const r = { c1: m[0], c2: m[1], pat: m[2], id: k }; KITC.set(k, r); return r;
 }
 const KITP = new Map();
@@ -3215,6 +3216,7 @@ function kitFill(kit) {
   else if (kit.pat === 'halves') c.fillRect(17, 0, 17, 30);
   else if (kit.pat === 'sash') { c.beginPath(); c.moveTo(0, 4); c.lineTo(8, 0); c.lineTo(34, 24); c.lineTo(34, 30); c.lineTo(28, 30); c.lineTo(0, 10); c.fill(); }
   else if (kit.pat === 'bh') { c.fillStyle = '#141110'; c.fillRect(0, 0, 34, 7); c.fillRect(0, 0, 4.5, 30); c.fillRect(29.5, 0, 4.5, 30); }
+  else if (kit.pat === 'ba' || kit.pat === 'bt') { for (let x = 3.5; x < 34; x += 7) c.fillRect(x, 0, 3.5, 30); c.fillStyle = '#141110'; if (kit.pat === 'ba') { c.fillRect(0, 0, 34, 6); c.fillRect(0, 0, 4, 30); c.fillRect(30, 0, 4, 30); } }
   p = g.createPattern(cv, 'no-repeat'); try { p.setTransform(new DOMMatrix().translate(-17, -22)); } catch (e) {}
   KITP.set(kit.id, p); return p;
 }
@@ -3232,13 +3234,16 @@ function kitSprite(kit) {
   else if (kit.pat === 'dots') for (let x = 4; x < 34; x += 8) for (let y = 4; y < 30; y += 8) { c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }
   else if (kit.pat === 'halves') c.fillRect(17, 0, 17, 30);
   else if (kit.pat === 'sash') { c.beginPath(); c.moveTo(0, 2); c.lineTo(7, 0); c.lineTo(34, 23); c.lineTo(34, 30); c.lineTo(27, 30); c.lineTo(0, 9); c.closePath(); c.fill(); }
-  else if (kit.pat === 'bh' || kit.pat === 'ba' || kit.pat === 'bt') {   // Bagels Designs: Heim / Auswärts / Drittes
-    const GD = '#d4a017';
-    if (kit.pat === 'bh') { c.fillStyle = '#141110'; c.fillRect(0, 0, 34, 7); c.fillRect(0, 0, 4.5, 30); c.fillRect(29.5, 0, 4.5, 30); c.fillStyle = GD; c.fillRect(0, 7, 34, 1.3); }
-    if (kit.pat === 'ba') { c.fillStyle = '#7a1a2c'; c.fillRect(0, 0, 34, 2.6); c.fillStyle = GD; c.fillRect(0, 2.6, 34, 1); c.fillRect(5, 4, 1, 26); c.fillRect(28, 4, 1, 26); }
-    if (kit.pat === 'bt') { c.fillStyle = 'rgba(212,160,23,.45)'; for (let x = 4; x < 34; x += 7) for (let y = 6; y < 30; y += 7) { const ox = (y / 7) % 2 ? 3.5 : 0; c.beginPath(); c.moveTo(x + ox, y - 2.2); c.lineTo(x + ox + 2, y); c.lineTo(x + ox, y + 2.2); c.lineTo(x + ox - 2, y); c.closePath(); c.fill(); } c.fillStyle = GD; c.fillRect(0, 0, 34, 1.6); }
-    c.strokeStyle = kit.pat === 'ba' ? '#7a1a2c' : GD; c.lineWidth = 2.4; c.beginPath(); c.moveTo(11.5, 0); c.lineTo(17, 6.5); c.lineTo(22.5, 0); c.stroke();
-    if (kit.pat === 'ba') { c.strokeStyle = GD; c.lineWidth = 1; c.beginPath(); c.moveTo(13, 0); c.lineTo(17, 4.6); c.lineTo(21, 0); c.stroke(); }
+  else if (['bh', 'ba', 'bt', 'gk', 'bm'].includes(kit.pat)) {   // v8.6: finale Designs von Bagel & Tay Lissa
+    const GD = '#d4a017', fea = (col) => { c.strokeStyle = col; c.lineWidth = 1.1; [[7, 12, .6], [21, 9, -.5], [13, 21, .4], [27, 22, -.7], [5, 26, -.3], [19, 28, .8]].forEach(([fx, fy, r]) => { c.save(); c.translate(fx, fy); c.rotate(r); c.beginPath(); c.ellipse(0, 0, 1.8, 4.6, 0, 0, 7); c.moveTo(0, -5); c.lineTo(0, 6); c.stroke(); c.restore(); }); };
+    if (kit.pat === 'bh') { fea('rgba(20,10,10,.45)'); c.fillStyle = '#141110'; c.fillRect(0, 0, 34, 6); c.fillRect(0, 0, 4.5, 30); c.fillRect(29.5, 0, 4.5, 30); c.fillStyle = '#efe2c0'; c.fillRect(0, 6, 34, .9); }
+    if (kit.pat === 'ba') { c.fillStyle = '#7a1a2c'; for (let x = 3.5; x < 34; x += 7) c.fillRect(x, 0, 3.5, 30); c.fillStyle = '#141110'; c.fillRect(0, 0, 34, 6); c.fillRect(0, 0, 4.5, 30); c.fillRect(29.5, 0, 4.5, 30); c.fillStyle = GD; c.fillRect(0, 6, 34, .9); }
+    if (kit.pat === 'bt') { c.fillStyle = GD; for (let x = 3.5; x < 34; x += 7) c.fillRect(x, 0, 3.5, 30); }
+    if (kit.pat === 'gk') { fea('rgba(63,191,90,.75)'); c.fillStyle = '#3fbf5a'; c.fillRect(0, 0, 34, 1.4); c.fillRect(4, 0, 1, 30); c.fillRect(29, 0, 1, 30); }
+    if (kit.pat === 'bm') { c.fillStyle = GD; c.fillRect(0, 0, 34, 1.2); }
+    const cc = kit.pat === 'gk' ? '#3fbf5a' : kit.pat === 'ba' || kit.pat === 'bh' ? '#141110' : GD;
+    if (kit.pat === 'bt' || kit.pat === 'bm') { c.fillStyle = GD; c.beginPath(); c.moveTo(9, 0); c.lineTo(17, 7); c.lineTo(25, 0); c.lineTo(21, 0); c.lineTo(17, 4); c.lineTo(13, 0); c.closePath(); c.fill(); }
+    else { c.strokeStyle = cc; c.lineWidth = 2.4; c.beginPath(); c.moveTo(11.5, 0); c.lineTo(17, 6.5); c.lineTo(22.5, 0); c.stroke(); }
   }
   c.restore(); c.lineWidth = 3; c.strokeStyle = INK; c.beginPath(); c.roundRect(-17, -22, 34, 30, 9); c.stroke();
   KITS2.set(kit.id, cv); return cv;
@@ -4035,7 +4040,7 @@ function drawPlayersTV() {
     const sc = m.s * (pre ? 1.35 : 1.15), y = m.y + (pre ? Math.sin(S.t * 2 + p.i) * 3 : 0);
     const mv = !pre && p._lx != null && Math.hypot(p.x - p._lx, p.y - p._ly) > .0004; p._lx = p.x; p._ly = p.y;
     g.beginPath(); g.ellipse(m.x + sh * sc * .6, y + 30 * sc, (20 + sh * .5) * sc, 6 * sc, 0, 0, 7); g.fillStyle = b.owner === p ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.28)'; g.fill();
-    const empty = p.team === 0 && p.name === '???', col = p.team === 0 ? (p.gk ? '#2e8a4c' : halKit()) : (p.gk ? (lgTier(OPP_NAME) % 2 ? '#3b6db0' : '#e0e0e0') : oppKit(OPP_NAME));
+    const empty = p.team === 0 && p.name === '???', col = p.team === 0 ? (p.gk ? GKKIT : halKit()) : (p.gk ? (lgTier(OPP_NAME) % 2 ? '#3b6db0' : '#e0e0e0') : oppKit(OPP_NAME));
     let rot = 0;
     if (p.dive && S.t - p.dive.t0 < 1.1) { const a = S.t - p.dive.t0; rot = p.dive.d * 1.3 * Math.sin(clamp(a / .25) * Math.PI / 2) * (1 - clamp((a - .8) / .3)); }
     if (p.fall && S.t - p.fall < 1.4) { const a = S.t - p.fall; rot = 1.45 * clamp(a / .2) * (1 - clamp((a - 1.1) / .3)); }
