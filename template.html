@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halverton Athletic · Fan Zone</title>
+<meta name="description" content="Your Halverton Athletic player card, rankings, league table and Hall of Legends.">
+<meta name="theme-color" content="#7a1c2e">
+<link rel="icon" href="data:image/png;base64,/*CREST*/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --mar: #7a1c2e; --mar-d: #4e1020; --cream: #ede2c4; --paper: #f6f0de; --ink: #141110; --gold: #d4a017; --gold-l: #f2c14e; --grass: #2f7a3e; --red: #e5364f; --mute: #6d6152; --r: 14px; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.55 Poppins, system-ui, sans-serif; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+h1, h2, h3, .disp { font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: .01em; line-height: 1.05; margin: 0; }
+a { color: var(--mar); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+/* Kopf: Flutlicht-Streifen in Vereinsfarben */
+header.top { background: var(--mar); color: var(--cream); position: relative; overflow: hidden; }
+header.top::after { content: ""; position: absolute; inset: auto 0 0 0; height: 6px; background: repeating-linear-gradient(90deg, var(--ink) 0 18px, var(--gold) 18px 22px); }
+.top .wrap { display: flex; align-items: center; gap: 14px; padding-top: 14px; padding-bottom: 20px; }
+.top img { width: 46px; height: auto; flex: none; }
+.top h1 { font-size: 26px; color: var(--cream); }
+.top p { margin: 0; font-size: 12px; opacity: .8; }
+main section { display: none; padding: 20px 0 8px; }
+main section.on { display: block; }
+.h2 { font-size: 30px; margin: 8px 0 12px; }
+.lead { color: var(--mute); margin: 0 0 16px; }
+/* Suche */
+.find { background: var(--ink); color: var(--cream); border-radius: var(--r); padding: 20px 18px; position: relative; }
+.find h2 { font-size: 40px; color: var(--cream); }
+.find h2 span { color: var(--gold-l); }
+.sbox { position: relative; margin-top: 14px; }
+.sbox input { width: 100%; padding: 15px 16px; border-radius: 12px; border: 2px solid var(--gold); background: #fff; color: var(--ink); font-size: 17px; }
+.sug { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; color: var(--ink); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-height: 320px; overflow: auto; z-index: 20; display: none; }
+.sug button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 11px 14px; border: 0; background: none; border-bottom: 1px solid #eee; cursor: pointer; }
+.sug button:hover, .sug button.act { background: var(--cream); }
+.pill { font-family: Anton, sans-serif; font-size: 15px; padding: 2px 9px; border-radius: 8px; color: #fff; background: var(--mar); flex: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.box { background: #fff; border-radius: var(--r); padding: 16px; border: 1px solid #e6dcc2; }
+.box h3 { font-size: 20px; margin-bottom: 6px; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #e6dcc2; }
+.steps li:last-child { border: 0; }
+.steps li::before { content: counter(s); font-family: Anton, sans-serif; font-size: 20px; width: 34px; height: 34px; border-radius: 50%; background: var(--mar); color: var(--cream); display: grid; place-items: center; }
+.live { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(229,54,79,.2); flex: none; }
+/* Spieler */
+.pl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.back { border: 0; background: none; font-weight: 700; color: var(--mar); cursor: pointer; padding: 6px 0; }
+.cardwrap { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: start; margin-top: 8px; }
+canvas.card { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 18px rgba(0,0,0,.28)); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.btn { border: 2px solid var(--ink); background: var(--gold-l); padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+.btn.alt { background: #fff; }
+.prog { margin: 4px 0 14px; }
+.bar { height: 14px; border-radius: 8px; background: #e6dcc2; overflow: hidden; border: 2px solid var(--ink); }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--mar), var(--gold)); }
+.prog small { display: block; margin-top: 6px; color: var(--mute); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: #fff; border: 1px solid #e6dcc2; border-radius: 12px; padding: 10px; }
+.stat b { font-family: Anton, sans-serif; font-weight: 400; font-size: 26px; display: block; line-height: 1.1; }
+.stat span { font-size: 12px; color: var(--mute); }
+.stat em { font-style: normal; font-size: 12px; color: var(--mar); font-weight: 700; }
+.role { display: grid; grid-template-columns: 100px 1fr 34px; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; margin: 4px 0; }
+.role .bar { height: 12px; }
+.role b { font-family: Anton, sans-serif; font-weight: 400; font-size: 18px; text-align: right; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.bdg { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid var(--ink); border-radius: 30px; padding: 5px 12px 5px 6px; font-size: 13px; font-weight: 600; }
+.bdg i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--cream); font-size: 15px; }
+.bdg.off { opacity: .35; border-style: dashed; }
+/* Listen & Tabellen */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.tabs button { border: 2px solid var(--ink); background: #fff; border-radius: 30px; padding: 6px 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--r); overflow: hidden; }
+th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #efe6cf; font-size: 14px; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); background: #fbf7ec; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+tr.me td { background: #f7e6ea; font-weight: 700; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: #fbf3dd; }
+.rk { width: 34px; color: var(--mute); font-weight: 700; }
+.zone-up td:first-child { box-shadow: inset 5px 0 0 var(--grass); }
+.res { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid #efe6cf; font-size: 14px; }
+.res b { font-family: Anton, sans-serif; font-weight: 400; font-size: 20px; padding: 0 8px; border-radius: 6px; color: #fff; }
+.res .r { text-align: right; }
+.W { background: var(--grass); } .L { background: var(--red); } .D { background: #8a8170; }
+.cab { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.tro { background: var(--ink); color: var(--cream); border-radius: 12px; padding: 12px; }
+.tro b { font-family: Anton, sans-serif; font-weight: 400; font-size: 18px; color: var(--gold-l); display: block; }
+.tl { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px solid var(--mar); }
+.tl li { position: relative; padding: 0 0 14px 10px; }
+.tl li::before { content: ""; position: absolute; left: -27px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--gold); border: 3px solid var(--mar); }
+.tl small { color: var(--mute); }
+.leg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.legc { background: linear-gradient(160deg, #a8304a, #3a0d18); color: #fff; border-radius: 14px; padding: 12px; border: 3px solid #ffe08a; cursor: pointer; text-align: left; }
+.legc.gk { background: linear-gradient(160deg, #1f6b3a, #0d2a17); }
+.legc small { color: #ffe08a; font-weight: 700; display: block; }
+.legc b { font-family: Anton, sans-serif; font-weight: 400; font-size: 20px; display: block; margin: 4px 0; overflow-wrap: anywhere; }
+.kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.kit { background: #fff; border: 1px solid #e6dcc2; border-radius: 12px; padding: 10px; text-align: center; font-size: 13px; }
+.kit canvas { width: 100%; height: auto; }
+.kit b { display: block; font-family: Anton, sans-serif; font-weight: 400; font-size: 17px; }
+/* Vergleich */
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; }
+.vs .mid { font-family: Anton, sans-serif; font-size: 34px; color: var(--mar); padding-top: 40%; }
+.vst td { text-align: center; } .vst td.w { color: var(--grass); font-weight: 800; }
+/* Feedback */
+form.fb { display: grid; gap: 12px; }
+form.fb label { font-weight: 700; font-size: 14px; display: grid; gap: 6px; }
+form.fb input, form.fb select, form.fb textarea { width: 100%; border: 2px solid var(--ink); border-radius: 12px; padding: 12px; background: #fff; }
+form.fb textarea { min-height: 130px; resize: vertical; }
+.hp { position: absolute; left: -5000px; }
+.note { font-size: 13px; color: var(--mute); }
+.msg { padding: 12px 14px; border-radius: 12px; font-weight: 700; display: none; }
+.msg.ok { display: block; background: #dff1e3; color: #1d5b2a; } .msg.err { display: block; background: #fbe1e5; color: #8a1428; }
+/* Navigation unten */
+nav.bot { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 30; }
+nav.bot button { border: 0; background: none; color: #bfb39a; padding: 9px 2px 10px; font-size: 11px; font-weight: 700; display: grid; gap: 2px; justify-items: center; cursor: pointer; }
+nav.bot button span { font-size: 20px; }
+nav.bot button[aria-current="page"] { color: var(--gold-l); }
+footer { text-align: center; font-size: 12px; color: var(--mute); padding: 24px 16px 8px; }
+@media (max-width: 560px) { .cardwrap { grid-template-columns: 1fr; } .cardwrap canvas.card { max-width: 300px; margin: 0 auto; } .row2 { grid-template-columns: 1fr; } .find h2 { font-size: 34px; } .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .8s ease; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="data:image/png;base64,/*CREST*/" alt="Halverton Athletic crest"><div><h1>HALVERTON · FAN ZONE</h1><p id="stamp"></p></div></div></header>
+<main class="wrap">
+  <!-- START -->
+  <section id="home" class="on" aria-label="Home">
+    <div class="find">
+      <h2>FIND YOUR <span>CARD</span></h2>
+      <p style="margin:6px 0 0;opacity:.85">Type the name you play with in the LIVE.</p>
+      <div class="sbox"><input id="q" type="search" autocomplete="off" placeholder="Your TikTok name…" aria-label="Search player"><div class="sug" id="sug" role="listbox"></div></div>
+    </div>
+    <div class="row2">
+      <div class="box"><h3>HOW IT WORKS</h3><ol class="steps"><li><span>Join the Halverton LIVE on TikTok.</span></li><li><span>Type your position in the chat (ST, CB, GK…).</span></li><li><span>Get picked and play. Score to become a LEGEND, defend to become a WALL. Every minute counts.</span></li><li><span>Your card grows. Reach LEGEND, then 99.</span></li></ol></div>
+      <div class="box"><h3>NEXT MATCHDAY</h3><p class="live"><span class="dot"></span><span id="nextLive"></span></p><p class="note" id="clubLine"></p><h3 style="margin-top:14px">TOP RIGHT NOW</h3><div id="topNow"></div></div>
+    </div>
+  </section>
+  <!-- SPIELER -->
+  <section id="player" aria-label="Player">
+    <div class="pl-head"><button class="back" data-go="home">← Back</button><button class="back" id="cmpBtn">Compare with a friend →</button></div>
+    <div class="cardwrap"><div><canvas class="card" id="card" width="600" height="840" aria-label="Player card"></canvas><div class="btns"><button class="btn" id="saveCard">Save card as image</button><button class="btn alt" id="shareLink">Copy link</button></div></div>
+      <div><h2 class="h2" id="plName"></h2><div class="prog" id="prog"></div><div class="grid" id="plStats"></div><h3 style="font-size:20px;margin:16px 0 6px">PLAYER BUILD</h3><div id="roles"></div></div></div>
+    <h2 class="h2" style="margin-top:22px">BADGES</h2><div class="badges" id="plBadges"></div>
+  </section>
+  <!-- VERGLEICH -->
+  <section id="compare" aria-label="Compare">
+    <button class="back" data-go="player">← Back</button>
+    <div class="sbox" style="margin:6px 0 14px"><input id="q2" type="search" autocomplete="off" placeholder="Compare with…" aria-label="Search second player"><div class="sug" id="sug2"></div></div>
+    <div class="vs"><canvas class="card" id="cA" width="600" height="840"></canvas><div class="mid">VS</div><canvas class="card" id="cB" width="600" height="840"></canvas></div>
+    <table class="vst" id="vsT" style="margin-top:14px"></table>
+  </section>
+  <!-- RANGLISTEN -->
+  <section id="ranks" aria-label="Rankings">
+    <h2 class="h2">RANKINGS</h2>
+    <div class="tabs" id="rkKind"></div><div class="tabs" id="rkScope" style="margin-top:6px"></div>
+    <table id="rkT" style="margin-top:10px"></table>
+  </section>
+  <!-- VEREIN -->
+  <section id="club" aria-label="Club">
+    <h2 class="h2" id="lgName">LEAGUE</h2><p class="lead" id="lgLine"></p>
+    <table id="lgT"></table>
+    <h2 class="h2" style="margin-top:24px">LAST RESULTS</h2><div id="resL" style="border-radius:14px;overflow:hidden"></div>
+    <h2 class="h2" style="margin-top:24px">TROPHY CABINET</h2><div class="cab" id="cab"></div>
+    <h2 class="h2" style="margin-top:24px">CLUB HISTORY</h2><ul class="tl" id="hist"></ul>
+    <h2 class="h2" style="margin-top:24px">THE KITS</h2><p class="lead">Designed by Bagel &amp; Tay Lissa.</p><div class="kits" id="kits"></div>
+  </section>
+  <!-- HALL -->
+  <section id="hall" aria-label="Hall of Legends">
+    <h2 class="h2">HALL OF LEGENDS</h2><p class="lead">Golden Boot and Golden Glove of every season.</p>
+    <div class="leg" id="legs"></div>
+    <h2 class="h2" style="margin-top:24px">CLUB RECORDS</h2><table id="recT"></table>
+    <h2 class="h2" style="margin-top:24px">FIRSTS</h2><ul class="tl" id="firsts"></ul>
+    <h2 class="h2" style="margin-top:24px">HALL OF SHAME</h2><table id="shT"></table>
+  </section>
+  <!-- FEEDBACK -->
+  <section id="feedback" aria-label="Ideas and feedback">
+    <h2 class="h2">IDEAS &amp; FEEDBACK</h2>
+    <p class="lead">Got an idea for the game, found a bug or want to tell us something? Coach reads everything. The best ideas get built, and we'll shout you out.</p>
+    <form class="fb" id="fb">
+      <label>Your TikTok name<input name="tiktok" required maxlength="40" autocomplete="nickname"></label>
+      <label>What is it?<select name="type"><option>Idea</option><option>Bug</option><option>Feedback</option></select></label>
+      <label>Message<textarea name="message" required maxlength="1500" placeholder="Tell us…"></textarea></label>
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit" id="fbSend">Send to Coach</button>
+      <div class="msg" id="fbMsg" role="status"></div>
+      <p class="note">Only your TikTok name and message are sent, privately to the Halverton team. Nothing is posted publicly. Please don't share personal details like your real name, address or phone number.</p>
+    </form>
+  </section>
+  <footer>Halverton Athletic is a fictional club from the Halverton TikTok LIVE. Stats update after each LIVE.</footer>
+</main>
+<nav class="bot" aria-label="Main">
+  <button data-go="home" aria-current="page"><span>🏠</span>Card</button>
+  <button data-go="ranks"><span>📊</span>Rankings</button>
+  <button data-go="club"><span>🏟️</span>Club</button>
+  <button data-go="hall"><span>🏛️</span>Hall</button>
+  <button data-go="feedback"><span>💡</span>Ideas</button>
+</nav>
+<script>
+const CFG = { nextLive: '/*NEXTLIVE*/', feedback: '/*FEEDBACK*/' };
+const D = /*DATA*/;
+const CREST = new Image(); CREST.src = 'data:image/png;base64,/*CREST*/';
+const F = D.f, P = D.p.map(r => { const o = {}; F.forEach((k, i) => o[k] = r[i]); return o; });
+const nk = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const BY = new Map(P.map(p => [p.k, p]));
+const TIERS = [[0, 'BRONZE', ['#e8b98a', '#a5652f', '#3f220a']], [55, 'SILVER', ['#eef1f5', '#9aa3ae', '#2d333b']], [70, 'GOLD', ['#ffe08a', '#c8961e', '#5a3f00']], [85, 'TITAN', ['#6b4bd8', '#1b1f5e', '#f3e9ff']], [90, 'LEGEND', ['#a8304a', '#3a0d18', '#ffe08a']], [99, 'IMMORTAL', ['#ffffff', '#d9c58a', '#3a2a00']]];
+const tierOf = o => { let t = TIERS[0]; TIERS.forEach(x => { if (o >= x[0]) t = x; }); return t; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = n => Number(n || 0).toLocaleString('en-GB');
+const $ = id => document.getElementById(id);
+const isKeeper = p => p.sv >= 40 && p.sv > p.gl * 2;
+document.getElementById('stamp').textContent = `Updated ${new Date(D.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Season ${D.season} · ${D.league}`;
+$('nextLive').textContent = CFG.nextLive;
+// ---------- Navigation ----------
+let cur = null, curB = null;
+function go(id, push = true) {
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === id));
+  const tab = { player: 'home', compare: 'home' }[id] || id;
+  document.querySelectorAll('nav.bot button').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === tab)); document.querySelectorAll('nav.bot button[aria-current]').forEach(b => b.setAttribute('aria-current', 'page'));
+  if (push) { const h = id === 'player' && cur ? '#p=' + cur.k : id === 'compare' && cur && curB ? `#vs=${cur.k},${curB.k}` : '#' + id; history.replaceState(null, '', h); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+// ---------- Suche ----------
+function search(q) { q = nk(q); if (!q) return []; const a = [], b = []; for (const p of P) { if (p.k.startsWith(q)) a.push(p); else if (p.k.includes(q)) b.push(p); if (a.length > 40) break; } return [...a.sort((x, y) => y.ap - x.ap), ...b.sort((x, y) => y.ap - x.ap)].slice(0, 12); }
+function wireSearch(inp, box, pick) {
+  let act = -1, list = [];
+  const render = () => { box.innerHTML = list.map((p, i) => `<button role="option" class="${i === act ? 'act' : ''}" data-k="${esc(p.k)}"><span>${esc(p.n)}</span><span class="pill" style="background:${tierOf(p.ovr)[2][1]}">${p.ovr}</span></button>`).join('') || (inp.value ? '<p style="padding:12px 14px;margin:0">No player with that name yet. Play a match in the LIVE and you\'ll show up after the next update.</p>' : ''); box.style.display = inp.value ? 'block' : 'none'; };
+  inp.addEventListener('input', () => { list = search(inp.value); act = -1; render(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { act = Math.min(list.length - 1, act + 1); render(); e.preventDefault(); } else if (e.key === 'ArrowUp') { act = Math.max(0, act - 1); render(); e.preventDefault(); } else if (e.key === 'Enter' && list.length) { pick(list[Math.max(0, act)]); box.style.display = 'none'; } else if (e.key === 'Escape') box.style.display = 'none'; });
+  box.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) { pick(BY.get(b.dataset.k)); box.style.display = 'none'; } });
+  document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== inp) box.style.display = 'none'; });
+}
+wireSearch($('q'), $('sug'), p => { $('q').value = ''; showPlayer(p); });
+wireSearch($('q2'), $('sug2'), p => { $('q2').value = ''; curB = p; showCompare(); });
+// ---------- Karte zeichnen ----------
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function fitText(c, t, x, y, size, maxW, font) { let s = size; do { c.font = `${font || ''} ${s}px Anton, Impact, sans-serif`; s -= 2; } while (c.measureText(t).width > maxW && s > 12); c.fillText(t, x, y); }
+function drawCard(cv, p) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, t = tierOf(p.ovr), [a, b, ink] = t[2];
+  c.clearRect(0, 0, W, H); const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, a); gr.addColorStop(1, b);
+  rr(c, 10, 10, W - 20, H - 20, 46); c.fillStyle = gr; c.fill(); c.lineWidth = 10; c.strokeStyle = ink; c.stroke();
+  if (p.mem) { rr(c, 4, 4, W - 8, H - 8, 50); c.lineWidth = 8; c.strokeStyle = '#f2c14e'; c.stroke(); }
+  c.save(); rr(c, 10, 10, W - 20, H - 20, 46); c.clip(); c.globalAlpha = .12; c.fillStyle = ink; for (let i = -H; i < W; i += 44) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 22, 0); c.lineTo(i + 22 + H * .55, H); c.lineTo(i + H * .55, H); c.fill(); } c.restore();
+  c.fillStyle = ink; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = '150px Anton, Impact, sans-serif'; c.fillText(String(p.ovr), 52, 190);
+  c.font = '44px Anton, Impact, sans-serif'; c.fillText(isKeeper(p) ? 'GK' : (p.num ? '#' + p.num : 'PLAYER'), 58, 250);
+  if (CREST.complete) c.drawImage(CREST, W - 182, 48, 130, 130 * CREST.height / CREST.width);
+  c.textAlign = 'center'; c.font = '38px Anton, Impact, sans-serif'; c.fillText(t[1], W / 2, 330);
+  // Spielerfigur (vereinfacht) im Heimtrikot
+  c.save(); c.translate(W / 2, 470); c.fillStyle = '#f0c8a0'; c.strokeStyle = '#141110'; c.lineWidth = 6; c.beginPath(); c.arc(0, -70, 52, 0, 7); c.fill(); c.stroke();
+  c.drawImage(kitSprite(isKeeper(p) ? KITS[3] : KITS[0]), -86, -22, 172, 155); c.restore();
+  c.fillStyle = ink; fitText(c, String(p.n).toUpperCase(), W / 2, 680, 60, W - 90);
+  c.fillRect(70, 702, W - 140, 4);
+  const cols = isKeeper(p) ? [['SAV', p.sv], ['GLS', p.gl], ['APP', p.ap]] : [['GLS', p.gl], ['AST', p.as], ['APP', p.ap]];
+  cols.forEach(([l, v], i) => { const x = W / 2 + (i - 1) * 165; c.font = '54px Anton, Impact, sans-serif'; c.fillText(fmt(v), x, 772); c.font = '700 22px Poppins, sans-serif'; c.fillText(l, x, 804); });
+  if (p.mem) { c.save(); c.translate(W - 120, 262); c.rotate(.12); rr(c, -82, -24, 164, 48, 12); c.fillStyle = '#f2c14e'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#141110'; c.stroke(); c.fillStyle = '#2a1a00'; c.font = '26px Anton, Impact, sans-serif'; c.fillText('MEMBER', 0, 10); c.restore(); }
+  if (p.mod) { c.save(); c.translate(W - 120, p.mem ? 318 : 262); rr(c, -50, -20, 100, 40, 12); c.fillStyle = '#1f6b8f'; c.fill(); c.fillStyle = '#fff'; c.font = '24px Anton, Impact, sans-serif'; c.fillText('MOD', 0, 9); c.restore(); }
+}
+// ---------- Trikots (wie im Spiel) ----------
+const KITS = [{ c1: '#7a1a2c', pat: 'bh', n: 'Home' }, { c1: '#f5f3ee', pat: 'ba', n: 'Away' }, { c1: '#141110', pat: 'bt', n: 'Third' }, { c1: '#141110', pat: 'gk', n: 'Goalkeeper' }, { c1: '#141110', pat: 'bm', n: "Members' Club" }];
+const KC = new Map();
+function kitSprite(kit) {
+  if (KC.has(kit.pat)) return KC.get(kit.pat);
+  const cv = document.createElement('canvas'); cv.width = 160; cv.height = 144; const c = cv.getContext('2d'); c.scale(4, 4); c.translate(20, 25);
+  c.lineCap = 'round'; c.strokeStyle = '#141110'; c.lineWidth = 2.4; [-1, 1].forEach(d => { c.beginPath(); c.moveTo(d * 15, -18); c.lineTo(d * 19.5, -4); c.stroke(); });
+  c.beginPath(); c.roundRect(-17, -22, 34, 30, 9); c.save(); c.clip(); c.fillStyle = kit.c1; c.fillRect(-17, -22, 34, 30); c.translate(-17, -22);
+  const GD = '#d4a017', fea = col => { c.strokeStyle = col; c.lineWidth = 1.1; [[7, 12, .6], [21, 9, -.5], [13, 21, .4], [27, 22, -.7], [5, 26, -.3], [19, 28, .8]].forEach(([x, y, r]) => { c.save(); c.translate(x, y); c.rotate(r); c.beginPath(); c.ellipse(0, 0, 1.8, 4.6, 0, 0, 7); c.moveTo(0, -5); c.lineTo(0, 6); c.stroke(); c.restore(); }); };
+  if (kit.pat === 'bh') { fea('rgba(20,10,10,.45)'); c.fillStyle = '#141110'; c.fillRect(0, 0, 34, 6); c.fillRect(0, 0, 4.5, 30); c.fillRect(29.5, 0, 4.5, 30); c.fillStyle = '#efe2c0'; c.fillRect(0, 6, 34, .9); }
+  if (kit.pat === 'ba') { c.fillStyle = '#7a1a2c'; for (let x = 3.5; x < 34; x += 7) c.fillRect(x, 0, 3.5, 30); c.fillStyle = '#141110'; c.fillRect(0, 0, 34, 6); c.fillRect(0, 0, 4.5, 30); c.fillRect(29.5, 0, 4.5, 30); c.fillStyle = GD; c.fillRect(0, 6, 34, .9); }
+  if (kit.pat === 'bt') { c.fillStyle = GD; for (let x = 3.5; x < 34; x += 7) c.fillRect(x, 0, 3.5, 30); }
+  if (kit.pat === 'gk') { fea('rgba(63,191,90,.75)'); c.fillStyle = '#3fbf5a'; c.fillRect(0, 0, 34, 1.4); c.fillRect(4, 0, 1, 30); c.fillRect(29, 0, 1, 30); }
+  if (kit.pat === 'bm') { c.fillStyle = GD; c.fillRect(0, 0, 34, 1.2); }
+  if (kit.pat === 'bt' || kit.pat === 'bm') { c.fillStyle = GD; c.beginPath(); c.moveTo(9, 0); c.lineTo(17, 7); c.lineTo(25, 0); c.lineTo(21, 0); c.lineTo(17, 4); c.lineTo(13, 0); c.closePath(); c.fill(); }
+  else { c.strokeStyle = kit.pat === 'gk' ? '#3fbf5a' : '#141110'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(11.5, 0); c.lineTo(17, 6.5); c.lineTo(22.5, 0); c.stroke(); }
+  c.restore(); c.lineWidth = 3; c.strokeStyle = '#141110'; c.beginPath(); c.roundRect(-17, -22, 34, 30, 9); c.stroke();
+  KC.set(kit.pat, cv); return cv;
+}
+// ---------- Abzeichen ----------
+function badges(p) {
+  const T = p.titles || {}, L = [];
+  const add = (on, ic, txt) => L.push({ on: !!on, ic, txt });
+  add(p.gl >= 1, '⚽', 'First goal'); add(p.hats >= 1, '🎩', p.hats > 1 ? `Hat-trick hero ×${p.hats}` : 'Hat-trick hero'); add(p.gl >= 50, '🥅', '50 goals'); add(p.gl >= 100, '💯', '100 goals');
+  add(p.as >= 25, '🅰️', 'Playmaker · 25 assists'); add(p.sv >= 100, '🧤', 'The Wall · 100 saves'); add(p.sv >= 300, '🧱', '300 saves');
+  add(p.ap >= 100, '👕', '100 appearances'); add(p.ap >= 250, '🏟️', '250 appearances');
+  add(p.lives >= 10, '📺', '10 LIVEs'); add(p.streak >= 5, '🔁', `Iron Man · ${p.streak} LIVEs in a row`);
+  add(p.ovr >= 90, '👑', 'LEGEND card'); add(p.boots, '🥇', p.boots > 1 ? `Season award ×${p.boots}` : 'Season award');
+  add(T.league, '🏆', T.league > 1 ? `League champion ×${T.league}` : 'League champion'); add(p.cup, '🏆', p.cup > 1 ? `Cup winner ×${p.cup}` : 'Cup winner'); add(p.hero, '🦸', 'Cup final hero');
+  add((p.csd || 0) >= 3 || (p.blk || 0) >= 10, '🧱', 'The Wall · clean sheets & blocks'); add(p.allr, '🔷', 'All-rounder'); add(p.conq, '🌍', 'Conqueror'); add(p.mem, '⭐', p.mem ? `Members' Club #${p.mem}` : "Members' Club"); add(p.mod, '🛡️', 'Moderator');
+  return L;
+}
+// ---------- Spielerseite ----------
+function showPlayer(p) {
+  if (!p) return; cur = p; drawCard($('card'), p); $('plName').textContent = p.n;
+  const nx = p.next, pct = nx ? Math.max(2, Math.min(100, 100 * (p.pts - p.cur) / (nx - p.cur))) : 100;
+  $('prog').innerHTML = nx ? `<div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small><b>${fmt(nx - p.pts)} points</b> to rating ${p.ovr + 1}. Points come from playing minutes, goals, assists, saves and wins.</small>` : '<small><b>Rating 99 reached.</b> Every 5,000 more points earns a prestige star.</small>';
+  const S = p.s || {};
+  const st = [['Goals', p.gl, S.gl], ['Assists', p.as, S.as], ['Saves', p.sv, S.sv], ['Appearances', p.ap, S.ap], ['Minutes', p.mn, S.mn], ['Wins', p.wn], ['Hat-tricks', p.hats], ['LIVEs played', p.lives], ['Best streak', p.streak]];
+  $('plStats').innerHTML = st.map(([l, v, s]) => `<div class="stat"><b>${fmt(v)}</b><span>${l}</span>${s != null ? `<br><em>${fmt(s)} this season</em>` : ''}</div>`).join('');
+  { const pool = Math.max(0, (p.ovr - 40) * 3), w = { Scoring: p.gl * 4, Playmaking: p.as * 3, Keeping: p.sv / 3, Tackling: (p.tk || 0) * 1.5 + (p.blk || 0) * 2, Defending: (p.csd || 0) * 6 + (p.blk || 0) * 2 }, tot = Object.values(w).reduce((a, b) => a + b, 0) || 1;
+    $('roles').innerHTML = Object.entries(w).map(([k, v]) => { const val = Math.min(99, Math.round(20 + pool * v / tot)); return `<div class="role"><span>${k}</span><div class="bar"><i style="width:${val}%"></i></div><b>${val}</b></div>`; }).join('') + '<p class="note" style="margin:6px 0 0">Your build grows from what you do on the pitch. Just for show, the game stays fair for everyone.</p>'; }
+  const B = badges(p); B.sort((a, b) => b.on - a.on);
+  $('plBadges').innerHTML = B.map(b => `<span class="bdg${b.on ? '' : ' off'}"><i>${b.ic}</i>${esc(b.txt)}</span>`).join('');
+  go('player');
+}
+$('saveCard').addEventListener('click', () => { const cv = $('card'); cv.toBlob(async blob => { const f = new File([blob], `halverton-${cur.k}.png`, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'My Halverton card' }); return; } catch (e) {} } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); }); });
+$('shareLink').addEventListener('click', async () => { const u = location.href.split('#')[0] + '#p=' + cur.k; try { await navigator.clipboard.writeText(u); $('shareLink').textContent = 'Link copied ✓'; setTimeout(() => $('shareLink').textContent = 'Copy link', 1800); } catch (e) { prompt('Copy this link:', u); } });
+$('cmpBtn').addEventListener('click', () => { curB = null; showCompare(); setTimeout(() => $('q2').focus(), 50); });
+function showCompare() {
+  drawCard($('cA'), cur); const cB = $('cB'), c = cB.getContext('2d'); if (curB) drawCard(cB, curB); else { c.clearRect(0, 0, 600, 840); rr(c, 10, 10, 580, 820, 46); c.setLineDash([18, 14]); c.lineWidth = 6; c.strokeStyle = '#b9ab88'; c.stroke(); c.setLineDash([]); c.fillStyle = '#8a7e64'; c.textAlign = 'center'; c.font = '48px Anton, sans-serif'; c.fillText('PICK A FRIEND', 300, 430); }
+  const rows = [['Rating', 'ovr'], ['Goals', 'gl'], ['Assists', 'as'], ['Saves', 'sv'], ['Appearances', 'ap'], ['Minutes', 'mn'], ['Wins', 'wn'], ['Hat-tricks', 'hats'], ['LIVEs', 'lives']];
+  $('vsT').innerHTML = curB ? `<tr><th>${esc(cur.n)}</th><th style="text-align:center"></th><th style="text-align:center">${esc(curB.n)}</th></tr>` + rows.map(([l, k]) => { const a = cur[k] || 0, b = curB[k] || 0; return `<tr><td class="${a > b ? 'w' : ''}">${fmt(a)}</td><td style="color:var(--mute);font-size:12px">${l}</td><td class="${b > a ? 'w' : ''}">${fmt(b)}</td></tr>`; }).join('') : '';
+  go('compare');
+}
+// ---------- Ranglisten ----------
+const RK = [['Goals', 'gl', true], ['Assists', 'as', true], ['Saves', 'sv', true], ['Appearances', 'ap', true], ['Rating', 'ovr', false], ['Hat-tricks', 'hats', false], ['LIVEs played', 'lives', false]];
+let rk = 0, sc = 'all';
+function drawRanks() {
+  const [lab, k, hasS] = RK[rk]; if (!hasS) sc = 'all';
+  $('rkKind').innerHTML = RK.map((r, i) => `<button aria-pressed="${i === rk}" data-i="${i}">${r[0]}</button>`).join('');
+  $('rkScope').innerHTML = hasS ? `<button aria-pressed="${sc === 'all'}" data-s="all">All-time</button><button aria-pressed="${sc === 'season'}" data-s="season">Season ${D.season}</button>` : '';
+  const val = p => sc === 'season' ? ((p.s || {})[k] || 0) : (p[k] || 0);
+  const L = P.filter(p => val(p) > 0).sort((a, b) => val(b) - val(a) || b.pts - a.pts).slice(0, 50);
+  $('rkT').innerHTML = `<tr><th class="rk">#</th><th>Player</th><th style="text-align:right">${lab}</th></tr>` + L.map((p, i) => `<tr class="click" data-k="${esc(p.k)}"><td class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${esc(p.n)}</td><td class="n">${fmt(val(p))}</td></tr>`).join('');
+}
+$('rkKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { rk = +b.dataset.i; drawRanks(); } });
+$('rkScope').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sc = b.dataset.s; drawRanks(); } });
+document.addEventListener('click', e => { const tr = e.target.closest('tr.click[data-k], button.legc[data-k]'); if (tr && BY.get(tr.dataset.k)) showPlayer(BY.get(tr.dataset.k)); });
+// ---------- Verein ----------
+const COMP = { league: 'League title', halcup: 'Halverton Cup', flood: 'Floodlight Trophy', grand: 'Grand Cup', anvil: 'The Anvil', earth: 'Earth Cup' };
+function drawClub() {
+  $('lgName').textContent = D.league; const me = D.table.findIndex(r => r.n === 'Halverton Athletic');
+  $('lgLine').textContent = `Tier ${D.tier} · Season ${D.season} · Matchday ${D.md}` + (me >= 0 ? ` · Halverton ${me + 1}${['st', 'nd', 'rd'][me] || 'th'}` : '') + (D.tier > 1 ? ' · Champions go up' : '');
+  $('lgT').innerHTML = '<tr><th class="rk">#</th><th>Club</th><th style="text-align:right">P</th><th style="text-align:right">GD</th><th style="text-align:right">Pts</th></tr>' + D.table.map((r, i) => `<tr class="${r.n === 'Halverton Athletic' ? 'me ' : ''}${D.tier > 1 && i === 0 ? 'zone-up' : ''}"><td class="rk">${i + 1}</td><td>${esc(r.n)}</td><td class="n">${r.p}</td><td class="n">${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td class="n">${r.pts}</td></tr>`).join('');
+  $('resL').innerHTML = D.results.map(r => { const h = r[0] === 'Halverton Athletic', us = h ? r[1] : r[3], th = h ? r[3] : r[1], k = us > th ? 'W' : us < th ? 'L' : 'D'; return `<div class="res"><span>${esc(r[0])}</span><b class="${k}">${r[1]}–${r[3]}</b><span class="r">${esc(r[2])}</span></div>`; }).join('') || '<p class="lead">No league games yet this season.</p>';
+  $('cab').innerHTML = D.trophies.slice().reverse().map(t => `<div class="tro"><b>🏆 ${esc(COMP[t.k] || t.k)}</b>Season ${t.s} · Tier ${t.tier}<br><small>${esc(t.d)}</small></div>`).join('') || '<p class="lead">The cabinet is waiting.</p>';
+  const H = [];
+  const seasons = [...new Set(D.legends.map(l => l.season))].sort((a, b) => a - b);
+  seasons.forEach(s => { const L = D.legends.filter(l => l.season === s), tr = D.trophies.filter(t => t.s === s), o = L.find(l => !l.gk), g = L.find(l => l.gk); H.push(`<li><b>Season ${s}</b> · Tier ${(L[0] || {}).tier}${tr.length ? ' · 🏆 ' + tr.map(t => esc(COMP[t.k] || t.k)).join(', ') : ''}<br><small>${o ? `Golden Boot: ${esc(o.n)} (${o.gl} goals)` : ''}${g ? ` · Golden Glove: ${esc(g.n)} (${g.sv} saves)` : ''}</small></li>`); });
+  H.push(`<li><b>Season ${D.season}</b> · Tier ${D.tier} · in progress</li>`); $('hist').innerHTML = H.reverse().join('');
+  $('kits').innerHTML = KITS.map((k, i) => `<div class="kit"><canvas id="kit${i}" width="160" height="144"></canvas><b>${k.n}</b>${['League games', 'Floodlight & Earth Cup', 'Grand Cup & Anvil', 'Every keeper', 'On member cards'][i]}</div>`).join('');
+  KITS.forEach((k, i) => $('kit' + i).getContext('2d').drawImage(kitSprite(k), 0, 0));
+}
+// ---------- Hall ----------
+function drawHall() {
+  const fk = n => { const k = nk(n); return BY.has(k) ? k : ''; };
+  $('legs').innerHTML = D.legends.slice().reverse().map(l => `<button class="legc${l.gk ? ' gk' : ''}" data-k="${fk(l.n)}"><small>SEASON ${l.season} · TIER ${l.tier}</small><b>${esc(l.n)}</b>${l.gk ? `🧤 ${l.sv} saves` : `⚽ ${l.gl} goals · 🅰️ ${l.as}`}</button>`).join('');
+  const rec = [['Most goals', 'gl'], ['Most assists', 'as'], ['Most saves', 'sv'], ['Most appearances', 'ap'], ['Most minutes', 'mn'], ['Most hat-tricks', 'hats'], ['Most LIVEs played', 'lives'], ['Longest LIVE streak', 'streak'], ['Highest rating', 'ovr']];
+  $('recT').innerHTML = rec.map(([l, k]) => { const p = P.reduce((a, b) => (b[k] || 0) > (a[k] || 0) || ((b[k] || 0) === (a[k] || 0) && b.pts > a.pts) ? b : a, P[0]); return `<tr class="click" data-k="${esc(p.k)}"><td>${l}</td><td>${esc(p.n)}</td><td class="n">${fmt(p[k])}</td></tr>`; }).join('');
+  const Fi = Object.values(D.firsts || {}).filter(f => f && f.t);
+  $('firsts').innerHTML = Fi.map(f => `<li><b>${esc(f.t)}</b><br><small>${f.n ? esc(f.n) + ' · ' : ''}${esc(f.d || '')}</small></li>`).join('');
+  $('shT').innerHTML = (D.shame || []).length ? '<tr><th>Player</th><th>What happened</th></tr>' + D.shame.map(s => `<tr><td>${esc(s.n)}</td><td>Red card ${esc(s.min || '')} vs ${esc(s.opp || '')} (${esc(s.sc || '')}), season ${s.s}</td></tr>`).join('') : '<tr><td>Clean so far.</td></tr>';
+}
+// ---------- Start ----------
+function drawHome() {
+  const me = D.table.findIndex(r => r.n === 'Halverton Athletic');
+  $('clubLine').textContent = `${D.league} · ${me >= 0 ? `${me + 1}${['st', 'nd', 'rd'][me] || 'th'} place` : ''} · Matchday ${D.md}`;
+  const top = (k, n) => P.slice().sort((a, b) => ((b.s || {})[k] || 0) - ((a.s || {})[k] || 0))[0];
+  const g = top('gl'), a = top('as');
+  $('topNow').innerHTML = `<table><tr class="click" data-k="${esc(g.k)}"><td>⚽ Top scorer, season ${D.season}</td><td>${esc(g.n)}</td><td class="n">${g.s.gl}</td></tr><tr class="click" data-k="${esc(a.k)}"><td>🅰️ Top assists</td><td>${esc(a.n)}</td><td class="n">${a.s.as}</td></tr></table>`;
+}
+// ---------- Feedback ----------
+$('fb').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, m = $('fbMsg'), btn = $('fbSend'); m.className = 'msg';
+  if (f._honey.value) return;
+  let last = 0; try { last = +localStorage.getItem('hal-fb') || 0; } catch (x) {}
+  if (Date.now() - last < 60000) { m.className = 'msg err'; m.textContent = 'Thanks! Please wait a minute before sending another message.'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(CFG.feedback, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `Fan Zone ${f.type.value}: ${f.tiktok.value}`, tiktok: f.tiktok.value, type: f.type.value, message: f.message.value, _template: 'table', _captcha: 'false' }) });
+    if (!r.ok) throw new Error(r.status);
+    try { localStorage.setItem('hal-fb', Date.now()); } catch (x) {}
+    m.className = 'msg ok'; m.textContent = 'Sent! Coach will read it. Thanks for helping build Halverton.'; f.message.value = '';
+  } catch (x) { m.className = 'msg err'; m.textContent = "Couldn't send right now. Please try again in a minute, or tell us in the LIVE chat."; }
+  btn.disabled = false; btn.textContent = 'Send to Coach';
+});
+// ---------- Routing ----------
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('p=') && BY.get(h.slice(2))) return showPlayer(BY.get(h.slice(2)));
+  if (h.startsWith('vs=')) { const [a, b] = h.slice(3).split(','); if (BY.get(a)) { cur = BY.get(a); curB = BY.get(b) || null; return showCompare(); } }
+  if (['ranks', 'club', 'hall', 'feedback'].includes(h)) return go(h, false);
+  go('home', false);
+}
+drawRanks(); drawClub(); drawHall(); drawHome();
+CREST.onload = () => { if (cur) drawCard($('card'), cur); };
+document.fonts && document.fonts.ready.then(() => { if (cur) drawCard($('card'), cur); });
+window.addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
